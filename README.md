@@ -13,6 +13,13 @@ qwen3.8-27b             clean mixed-NVFP4 base
 qwen3.8-27b-uncensored  native per-request rank-1 LoRA
 ```
 
+An optional third model, `qwen3.8-27b-cute`, can be enabled in either serving
+script with `CUTE_ADAPTER_DIR` and `CUTE_ADAPTER_SHA256`. It requires a
+checkpoint-qualified rank-17 merge and raises the LoRA limits to 2 / rank 32.
+`scripts/retarget-cute-lora.py` replaces the rank-1 component of the verified
+CuteHuman merge with a checkpoint-specific adapter; it does not establish cross-checkpoint
+quality or production admission. Keep weights private and qualify each target.
+
 The LoRA is derived from output-space refusal directions. Requests that do not
 select the adapter remain on vLLM's clean CUDA graph, avoiding the performance
 regression caused by an always-on runtime projection hook.

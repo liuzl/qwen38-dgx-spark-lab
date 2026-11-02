@@ -92,6 +92,21 @@ case "$speculative_method" in
   none) ;;
 esac
 
+# Optional checkpoint-qualified CuteHuman merge. Verify before replacing a container.
+cute_mount=()
+cute_model_args=()
+max_loras=1
+max_lora_rank=1
+if [[ -n "${CUTE_ADAPTER_DIR:-}" ]]; then
+  : "${CUTE_ADAPTER_SHA256:?CUTE_ADAPTER_SHA256 is required with CUTE_ADAPTER_DIR}"
+  [[ -f "$CUTE_ADAPTER_DIR/adapter_config.json" ]] || { echo "missing cute adapter config" >&2; exit 1; }
+  printf '%s  %s\n' "$CUTE_ADAPTER_SHA256" "$CUTE_ADAPTER_DIR/adapter_model.safetensors" | sha256sum -c - >/dev/null
+  cute_mount=(-v "$CUTE_ADAPTER_DIR:/adapter-cute:ro")
+  cute_model_args=(qwen3.8-27b-cute=/adapter-cute)
+  max_loras=2
+  max_lora_rank=32
+fi
+
 mkdir -p "$CACHE_DIR/flashinfer" "$CACHE_DIR/prob-k7-native-lora"
 
 docker rm -f "$container" >/dev/null 2>&1 || true
@@ -112,6 +127,7 @@ docker run -d \
   -v "$MODEL_DIR:/model:ro" \
   "${spec_mount[@]}" \
   -v "$ADAPTER_DIR:/adapter:ro" \
+  "${cute_mount[@]}" \
   -v "$CACHE_DIR:/vllm-cache" \
   -v "$CACHE_DIR/flashinfer:/root/.cache/flashinfer" \
   "$image" \
@@ -137,10 +153,10 @@ docker run -d \
   --default-chat-template-kwargs '{"enable_thinking":false}' \
   "${usage_args[@]}" \
   --enable-lora \
-  --max-loras 1 \
-  --max-lora-rank 1 \
+  --max-loras "$max_loras" \
+  --max-lora-rank "$max_lora_rank" \
   --lora-dtype bfloat16 \
-  --lora-modules "$adapter_model_name=/adapter" \
+  --lora-modules "$adapter_model_name=/adapter" "${cute_model_args[@]}" \
   "${spec_args[@]}"
 
 echo "started $container on :$port"
