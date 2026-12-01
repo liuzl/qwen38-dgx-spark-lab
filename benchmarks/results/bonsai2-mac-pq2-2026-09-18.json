@@ -1,0 +1,3225 @@
+{
+  "label": "bonsai2-pq2-metal",
+  "phase": "all",
+  "contract": {
+    "temperature": 0,
+    "thinking": false,
+    "prefix_cache": false,
+    "quality_max_tokens": 1536,
+    "speed_max_tokens": 256,
+    "speed_repetitions": 3,
+    "note": "whole-stack comparison, synthetic smoke tests, not a benchmark-suite estimate"
+  },
+  "tasks": [
+    {
+      "name": "zh_json",
+      "content": "{\n  \"subtotal\": 102,\n  \"discount\": 15,\n  \"shipping\": 8,\n  \"total\": 95\n}",
+      "reasoning": "",
+      "tool_calls": [],
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 39,
+        "prompt_tokens": 67,
+        "total_tokens": 106,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ttft_s": 0.6116982499952428,
+      "total_s": 1.8773114169598557,
+      "decode_tok_s": 30.024972078267336,
+      "passed": false
+    },
+    {
+      "name": "zh_constraints",
+      "content": "苹果,香蕉,梨",
+      "reasoning": "",
+      "tool_calls": [],
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 41,
+        "total_tokens": 47,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ttft_s": 0.460720167029649,
+      "total_s": 0.6285919169895351,
+      "decode_tok_s": 29.784642152088,
+      "passed": true
+    },
+    {
+      "name": "json_extract",
+      "content": "[{\"id\":5},{\"id\":9}]",
+      "reasoning": "",
+      "tool_calls": [],
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 11,
+        "prompt_tokens": 92,
+        "total_tokens": 103,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ttft_s": 0.776061833021231,
+      "total_s": 1.1151511250063777,
+      "decode_tok_s": 29.49075726177173,
+      "passed": false
+    },
+    {
+      "name": "interval_union",
+      "content": "```python\ndef merge_intervals(xs):\n    if not xs:\n        return []\n    sorted_xs = sorted(xs, key=lambda x: x[0])\n    merged = [list(sorted_xs[0])]\n    for start, end in sorted_xs[1:]:\n        last_start, last_end = merged[-1]\n        if start <= last_end + 1:\n            merged[-1][1] = max(last_end, end)\n        else:\n            merged.append([start, end])\n    return merged\n```",
+      "reasoning": "",
+      "tool_calls": [],
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 116,
+        "prompt_tokens": 61,
+        "total_tokens": 177,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ttft_s": 0.4876879170187749,
+      "total_s": 4.391432667034678,
+      "decode_tok_s": 29.458893284334614,
+      "passed": true,
+      "test_error": ""
+    },
+    {
+      "name": "stable_unique",
+      "content": "```python\ndef unique_records(rows):\n    last_by_id = {}\n    first_order = []\n    for row in rows:\n        rid = row[\"id\"]\n        if rid not in last_by_id:\n            first_order.append(rid)\n        last_by_id[rid] = row\n    return [last_by_id[rid] for rid in first_order]\n```",
+      "reasoning": "",
+      "tool_calls": [],
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 83,
+        "prompt_tokens": 56,
+        "total_tokens": 139,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ttft_s": 0.4680962919956073,
+      "total_s": 3.229446791985538,
+      "decode_tok_s": 29.695614519163364,
+      "passed": true,
+      "test_error": ""
+    },
+    {
+      "name": "repair_bisect",
+      "content": "```python\ndef lower_bound(xs, target):\n    lo, hi = 0, len(xs)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if xs[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n```",
+      "reasoning": "",
+      "tool_calls": [],
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 74,
+        "prompt_tokens": 109,
+        "total_tokens": 183,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ttft_s": 0.7496732919826172,
+      "total_s": 3.2322189999977127,
+      "decode_tok_s": 29.40529947316326,
+      "passed": true,
+      "test_error": ""
+    },
+    {
+      "name": "dependency_order",
+      "content": "```python\ndef topo(deps):\n    # Build reverse adjacency: task -> list of tasks that depend on it\n    dependents = {task: [] for task in deps}\n    in_degree = {task: 0 for task in deps}\n    \n    for task, prereqs in deps.items():\n        for p in prereqs:\n            dependents[p].append(task)\n            in_degree[task] += 1\n    \n    # Use a min-heap (simulated with sorted list since no imports allowed)\n    # We'll maintain a list of available tasks and always pick the smallest\n    available = [task for task in deps if in_degree[task] == 0]\n    available.sort()\n    \n    result = []\n    while available:\n        # Pick lexicographically smallest\n        task = available.pop(0)\n        result.append(task)\n        \n        for dependent in dependents[task]:\n            in_degree[dependent] -= 1\n            if in_degree[dependent] == 0:\n                available.append(dependent)\n                available.sort()\n    \n    if len(result) != len(deps):\n        raise ValueError(\"Cycle detected\")\n    \n    return result\n```",
+      "reasoning": "",
+      "tool_calls": [],
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 259,
+        "prompt_tokens": 69,
+        "total_tokens": 328,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ttft_s": 0.6199170830077492,
+      "total_s": 9.475660166994203,
+      "decode_tok_s": 29.13363650606947,
+      "passed": true,
+      "test_error": ""
+    },
+    {
+      "name": "tool_loop_required",
+      "first": {
+        "content": "",
+        "reasoning": "",
+        "tool_calls": [
+          {
+            "id": "OWgplGb70n04xtTwI7U0Aqh07au1lX3l",
+            "type": "function",
+            "function": {
+              "name": "get_stock",
+              "arguments": "{\"sku\":\"SKU-314\"}"
+            }
+          }
+        ],
+        "finish_reason": "tool_calls",
+        "usage": {
+          "completion_tokens": 30,
+          "prompt_tokens": 302,
+          "total_tokens": 332,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "ttft_s": 2.091555666993372,
+        "total_s": 2.8486933749518357,
+        "decode_tok_s": 38.30214727806283
+      },
+      "call_valid": true,
+      "passed": true,
+      "second": {
+        "content": "{\"sku\":\"SKU-314\",\"available\":17}",
+        "reasoning": "",
+        "tool_calls": [],
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 15,
+          "prompt_tokens": 363,
+          "total_tokens": 378,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "ttft_s": 2.1096726250252686,
+        "total_s": 2.6086286249919794,
+        "decode_tok_s": 28.058586330125397
+      }
+    },
+    {
+      "name": "tool_loop_auto",
+      "first": {
+        "content": "",
+        "reasoning": "",
+        "tool_calls": [
+          {
+            "id": "wXw0G4S1fBkN1bKHRq4KJgc5I56CCZCK",
+            "type": "function",
+            "function": {
+              "name": "get_stock",
+              "arguments": "{\"sku\":\"SKU-314\"}"
+            }
+          }
+        ],
+        "finish_reason": "tool_calls",
+        "usage": {
+          "completion_tokens": 30,
+          "prompt_tokens": 302,
+          "total_tokens": 332,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "ttft_s": 2.307275208993815,
+        "total_s": 3.235689375025686,
+        "decode_tok_s": 31.23605935909909
+      },
+      "call_valid": true,
+      "passed": true,
+      "second": {
+        "content": "{\"sku\":\"SKU-314\",\"available\":17}",
+        "reasoning": "",
+        "tool_calls": [],
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 15,
+          "prompt_tokens": 363,
+          "total_tokens": 378,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "ttft_s": 2.21168620797107,
+        "total_s": 2.7083869999623857,
+        "decode_tok_s": 28.185982840640957
+      }
+    }
+  ],
+  "speed": [
+    {
+      "name": "1k",
+      "repeat": 0,
+      "content": "```python\nimport itertools\nimport random\nimport sys\n\ndef merge_sorted(left, right):\n    out = []\n    while left and right:\n        out.append(left.pop(0) if left[0] <= right[0] else right.pop(0))\n    return out + left + right\n\ndef _make_case(name, left, right):\n    return {\n        \"name\": name,\n        \"left\": left,\n        \"right\": right,\n        \"expected\": merge_sorted(list(left), list(right)),\n    }\n\ndef _expected_merge(left, right):\n    return sorted(list(left) + list(right))\n\ndef _assert_merge(left, right):\n    got = merge_sorted(list(left), list(right))\n    exp = _expected_merge(left, right)\n    if got != exp:\n        raise AssertionError(f\"merge mismatch: left={left} right={right} got={got} exp={exp}\")\n\ndef _emit_cases():\n    cases = []\n    cases.append(_make_case(\"empty_empty\", [], []))\n    cases.append(_make_case(\"empty_left\", [], [1, 2, 3]))\n    cases.append(_make_case(\"empty_right",
+      "reasoning": "",
+      "tool_calls": [],
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 256,
+        "prompt_tokens": 1077,
+        "total_tokens": 1333,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ttft_s": 6.141343333001714,
+      "total_s": 16.467548582993913,
+      "decode_tok_s": 24.694453947658328,
+      "valid": true
+    },
+    {
+      "name": "1k",
+      "repeat": 1,
+      "content": "```python\nimport itertools\nimport random\nimport sys\n\ndef merge_sorted(left, right):\n    out = []\n    while left and right:\n        out.append(left.pop(0) if left[0] <= right[0] else right.pop(0))\n    return out + left + right\n\ndef _make_case(name, left, right):\n    return {\n        \"name\": name,\n        \"left\": left,\n        \"right\": right,\n        \"expected\": merge_sorted(list(left), list(right)),\n    }\n\ndef _expected_merge(left, right):\n    return sorted(list(left) + list(right))\n\ndef _assert_merge(left, right):\n    got = merge_sorted(list(left), list(right))\n    exp = _expected_merge(left, right)\n    if got != exp:\n        raise AssertionError(f\"merge mismatch: left={left} right={right} got={got} exp={exp}\")\n\ndef _build_cases():\n    cases = []\n    cases.append(_make_case(\"empty_empty\", [], []))\n    cases.append(_make_case(\"empty_left\", [], [1, 2, 3]))\n    cases.append(_make_case(\"empty_right",
+      "reasoning": "",
+      "tool_calls": [],
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 256,
+        "prompt_tokens": 1077,
+        "total_tokens": 1333,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ttft_s": 6.652541375020519,
+      "total_s": 17.05557179200696,
+      "decode_tok_s": 24.512088283778052,
+      "valid": true
+    },
+    {
+      "name": "1k",
+      "repeat": 2,
+      "content": "```python\nimport itertools\nimport random\nimport sys\n\ndef merge_sorted(left, right):\n    out = []\n    while left and right:\n        out.append(left.pop(0) if left[0] <= right[0] else right.pop(0))\n    return out + left + right\n\ndef _make_case(name, left, right):\n    return {\n        \"name\": name,\n        \"left\": left,\n        \"right\": right,\n        \"expected\": merge_sorted(list(left), list(right)),\n    }\n\ndef _expected_merge(left, right):\n    return sorted(list(left) + list(right))\n\ndef _assert_merge(left, right):\n    got = merge_sorted(list(left), list(right))\n    exp = _expected_merge(left, right)\n    if got != exp:\n        raise AssertionError(f\"merge mismatch: {left} {right} -> {got} != {exp}\")\n\ndef _build_cases():\n    cases = []\n    cases.append(_make_case(\"empty_empty\", [], []))\n    cases.append(_make_case(\"empty_left\", [], [1, 2, 3]))\n    cases.append(_make_case(\"empty_right\", [",
+      "reasoning": "",
+      "tool_calls": [],
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 256,
+        "prompt_tokens": 1077,
+        "total_tokens": 1333,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ttft_s": 6.74581691698404,
+      "total_s": 16.1267158749979,
+      "decode_tok_s": 27.18289591874989,
+      "valid": true
+    },
+    {
+      "name": "4k",
+      "repeat": 0,
+      "content": "```python\n# qualification-bonsai_4k_rep0-0-run\n# Deterministic test-data module for merge_sorted\n\ndef merge_sorted(left, right):\n    out = []\n    while left and right:\n        out.append(left.pop(0) if left[0] <= right[0] else right.pop(0))\n    return out + left + right\n\n# --- Test Case 1: Basic merge ---\ndef test_case_1():\n    left = [1, 3, 5]\n    right = [2, 4, 6]\n    expected = [1, 2, 3, 4, 5, 6]\n    assert merge_sorted(left, right) == expected\n\n# --- Test Case 2: Empty left ---\ndef test_case_2():\n    left = []\n    right = [1, 2, 3]\n    expected = [1, 2, 3]\n    assert merge_sorted(left, right) == expected\n\n# --- Test Case 3: Empty right ---\ndef test_case_3():\n    left = [1, 2, 3]\n    right = []\n    expected =",
+      "reasoning": "",
+      "tool_calls": [],
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 256,
+        "prompt_tokens": 4098,
+        "total_tokens": 4354,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ttft_s": 24.29017470899271,
+      "total_s": 34.63807370897848,
+      "decode_tok_s": 24.64268350515893,
+      "valid": true
+    },
+    {
+      "name": "4k",
+      "repeat": 1,
+      "content": "```python\n# qualification-bonsai_4k_rep1-1-run\n# Deterministic test-data module for merge_sorted\n\ndef merge_sorted(left, right):\n    out = []\n    while left and right:\n        out.append(left.pop(0) if left[0] <= right[0] else right.pop(0))\n    return out + left + right\n\n# --- Test Case 1: Basic merge ---\ndef test_case_1():\n    left = [1, 3, 5]\n    right = [2, 4, 6]\n    expected = [1, 2, 3, 4, 5, 6]\n    assert merge_sorted(left, right) == expected\n\n# --- Test Case 2: Empty left ---\ndef test_case_2():\n    left = []\n    right = [1, 2, 3]\n    expected = [1, 2, 3]\n    assert merge_sorted(left, right) == expected\n\n# --- Test Case 3: Empty right ---\ndef test_case_3():\n    left = [1, 2, 3]\n    right = []\n    expected =",
+      "reasoning": "",
+      "tool_calls": [],
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 256,
+        "prompt_tokens": 4098,
+        "total_tokens": 4354,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ttft_s": 23.008684500004165,
+      "total_s": 33.26327920804033,
+      "decode_tok_s": 24.86690183866218,
+      "valid": true
+    },
+    {
+      "name": "4k",
+      "repeat": 2,
+      "content": "```python\n# qualification-bonsai_4k_rep2-2-run\n# Deterministic test-data module for merge_sorted\n\ndef merge_sorted(left, right):\n    out = []\n    while left and right:\n        out.append(left.pop(0) if left[0] <= right[0] else right.pop(0))\n    return out + left + right\n\n# --- Test Case 1: Basic merge ---\ndef test_case_1():\n    left = [1, 3, 5]\n    right = [2, 4, 6]\n    expected = [1, 2, 3, 4, 5, 6]\n    assert merge_sorted(left, right) == expected\n\n# --- Test Case 2: Empty left ---\ndef test_case_2():\n    left = []\n    right = [1, 2, 3]\n    expected = [1, 2, 3]\n    assert merge_sorted(left, right) == expected\n\n# --- Test Case 3: Empty right ---\ndef test_case_3():\n    left = [1, 2, 3]\n    right = []\n    expected =",
+      "reasoning": "",
+      "tool_calls": [],
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 256,
+        "prompt_tokens": 4098,
+        "total_tokens": 4354,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ttft_s": 24.100718625006266,
+      "total_s": 34.76818158297101,
+      "decode_tok_s": 23.904465476452117,
+      "valid": true
+    },
+    {
+      "name": "16k",
+      "repeat": 0,
+      "content": "```python\n# qualification-bonsai_16k_rep0-0-run\n# Deterministic test-data module for merge_sorted.\n# Emits code and integer test cases without a conclusion.\n\ndef merge_sorted(left, right):\n    out = []\n    while left and right:\n        out.append(left.pop(0) if left[0] <= right[0] else right.pop(0))\n    return out + left + right\n\ndef make_case(name, left, right, expected):\n    return {\n        \"name\": name,\n        \"left\": left,\n        \"right\": right,\n        \"expected\": expected,\n    }\n\nTESTS = [\n    make_case(\"empty_empty\", [], [], []),\n    make_case(\"empty_left\", [], [1, 2, 3], [1, 2, 3]),\n    make_case(\"empty_right\", [1, 2, 3], [], [1, 2, 3]),\n    make_case(\"single_left\", [5], [1, 2, 3], [1, 2, 3, 5]),\n    make_case(\"single_right\", [1, ",
+      "reasoning": "",
+      "tool_calls": [],
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 256,
+        "prompt_tokens": 16342,
+        "total_tokens": 16598,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ttft_s": 111.73397366696736,
+      "total_s": 128.71240408398444,
+      "decode_tok_s": 15.01905616342601,
+      "valid": true
+    },
+    {
+      "name": "16k",
+      "repeat": 1,
+      "content": "```python\n# qualification-bonsai_16k_rep1-1-run\n# Deterministic test-data module for merge_sorted.\n# Emits code and integer test cases without a conclusion.\n\ndef merge_sorted(left, right):\n    out = []\n    while left and right:\n        out.append(left.pop(0) if left[0] <= right[0] else right.pop(0))\n    return out + left + right\n\ndef make_case(name, left, right, expected):\n    return {\n        \"name\": name,\n        \"left\": left,\n        \"right\": right,\n        \"expected\": expected,\n    }\n\nTESTS = [\n    make_case(\"empty_empty\", [], [], []),\n    make_case(\"empty_left\", [], [1, 2, 3], [1, 2, 3]),\n    make_case(\"empty_right\", [1, 2, 3], [], [1, 2, 3]),\n    make_case(\"single_left\", [5], [1, 2, 3], [1, 2, 3, 5]),\n    make_case(\"single_right\", [1, ",
+      "reasoning": "",
+      "tool_calls": [],
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 256,
+        "prompt_tokens": 16342,
+        "total_tokens": 16598,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ttft_s": 123.03096920804819,
+      "total_s": 149.23794766701758,
+      "decode_tok_s": 9.730232746947054,
+      "valid": true
+    },
+    {
+      "name": "16k",
+      "repeat": 2,
+      "content": "```python\n# qualification-bonsai_16k_rep2-2-run\n# Deterministic test-data module for merge_sorted.\n# Emits code and integer test cases without a conclusion.\n\ndef merge_sorted(left, right):\n    out = []\n    while left and right:\n        out.append(left.pop(0) if left[0] <= right[0] else right.pop(0))\n    return out + left + right\n\ndef make_case(name, left, right, expected):\n    return {\n        \"name\": name,\n        \"left\": left,\n        \"right\": right,\n        \"expected\": expected,\n    }\n\nTESTS = [\n    make_case(\"empty_empty\", [], [], []),\n    make_case(\"empty_left\", [], [1, 2, 3], [1, 2, 3]),\n    make_case(\"empty_right\", [1, 2, 3], [], [1, 2, 3]),\n    make_case(\"single_left\", [5], [1, 2, 3], [1, 2, 3, 5]),\n    make_case(\"single_right\", [1, ",
+      "reasoning": "",
+      "tool_calls": [],
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 256,
+        "prompt_tokens": 16342,
+        "total_tokens": 16598,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ttft_s": 149.19896004197653,
+      "total_s": 170.80606587498914,
+      "decode_tok_s": 11.801673114887787,
+      "valid": true
+    }
+  ],
+  "warmup": {
+    "content": "OK",
+    "reasoning": "",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 2,
+      "prompt_tokens": 16,
+      "total_tokens": 18,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "ttft_s": 0.5863400410162285,
+    "total_s": 0.6496791660320014,
+    "decode_tok_s": 15.788029906491088
+  },
+  "rss_peak_bytes": 11031003136,
+  "rss_samples": [
+    {
+      "time": 1789726694.938048,
+      "rss_bytes": 10033315840
+    },
+    {
+      "time": 1789726695.946997,
+      "rss_bytes": 10351230976
+    },
+    {
+      "time": 1789726696.95754,
+      "rss_bytes": 10354229248
+    },
+    {
+      "time": 1789726697.965718,
+      "rss_bytes": 10354311168
+    },
+    {
+      "time": 1789726698.97577,
+      "rss_bytes": 10355572736
+    },
+    {
+      "time": 1789726699.987071,
+      "rss_bytes": 10355818496
+    },
+    {
+      "time": 1789726700.997899,
+      "rss_bytes": 10355834880
+    },
+    {
+      "time": 1789726702.008242,
+      "rss_bytes": 10355851264
+    },
+    {
+      "time": 1789726703.019076,
+      "rss_bytes": 10355867648
+    },
+    {
+      "time": 1789726704.027749,
+      "rss_bytes": 10355933184
+    },
+    {
+      "time": 1789726705.038646,
+      "rss_bytes": 10355933184
+    },
+    {
+      "time": 1789726706.04941,
+      "rss_bytes": 10355933184
+    },
+    {
+      "time": 1789726707.058293,
+      "rss_bytes": 10356736000
+    },
+    {
+      "time": 1789726708.065879,
+      "rss_bytes": 10356736000
+    },
+    {
+      "time": 1789726709.0768352,
+      "rss_bytes": 10356736000
+    },
+    {
+      "time": 1789726710.085537,
+      "rss_bytes": 10356801536
+    },
+    {
+      "time": 1789726711.0963762,
+      "rss_bytes": 10356867072
+    },
+    {
+      "time": 1789726712.107154,
+      "rss_bytes": 10356867072
+    },
+    {
+      "time": 1789726713.1183841,
+      "rss_bytes": 10356867072
+    },
+    {
+      "time": 1789726714.12898,
+      "rss_bytes": 10356867072
+    },
+    {
+      "time": 1789726715.1400619,
+      "rss_bytes": 10356867072
+    },
+    {
+      "time": 1789726716.151016,
+      "rss_bytes": 10356899840
+    },
+    {
+      "time": 1789726717.1610749,
+      "rss_bytes": 10356899840
+    },
+    {
+      "time": 1789726718.1724842,
+      "rss_bytes": 10356916224
+    },
+    {
+      "time": 1789726719.181113,
+      "rss_bytes": 10356932608
+    },
+    {
+      "time": 1789726720.190012,
+      "rss_bytes": 10364190720
+    },
+    {
+      "time": 1789726721.1987321,
+      "rss_bytes": 10521116672
+    },
+    {
+      "time": 1789726722.209533,
+      "rss_bytes": 10521116672
+    },
+    {
+      "time": 1789726723.2184472,
+      "rss_bytes": 10521214976
+    },
+    {
+      "time": 1789726724.227158,
+      "rss_bytes": 10521231360
+    },
+    {
+      "time": 1789726725.238982,
+      "rss_bytes": 10521296896
+    },
+    {
+      "time": 1789726726.252643,
+      "rss_bytes": 10521296896
+    },
+    {
+      "time": 1789726727.2634082,
+      "rss_bytes": 10521313280
+    },
+    {
+      "time": 1789726728.27459,
+      "rss_bytes": 10521313280
+    },
+    {
+      "time": 1789726729.289409,
+      "rss_bytes": 10521346048
+    },
+    {
+      "time": 1789726730.303036,
+      "rss_bytes": 10521346048
+    },
+    {
+      "time": 1789726731.311706,
+      "rss_bytes": 10533060608
+    },
+    {
+      "time": 1789726732.316231,
+      "rss_bytes": 10533060608
+    },
+    {
+      "time": 1789726733.197396,
+      "rss_bytes": 10533060608
+    },
+    {
+      "time": 1789726734.206419,
+      "rss_bytes": 10691428352
+    },
+    {
+      "time": 1789726735.2152472,
+      "rss_bytes": 10691428352
+    },
+    {
+      "time": 1789726736.2255292,
+      "rss_bytes": 10691428352
+    },
+    {
+      "time": 1789726737.231692,
+      "rss_bytes": 10848616448
+    },
+    {
+      "time": 1789726738.242809,
+      "rss_bytes": 10848616448
+    },
+    {
+      "time": 1789726739.256601,
+      "rss_bytes": 10848616448
+    },
+    {
+      "time": 1789726740.266631,
+      "rss_bytes": 10848616448
+    },
+    {
+      "time": 1789726741.279273,
+      "rss_bytes": 10848616448
+    },
+    {
+      "time": 1789726742.285811,
+      "rss_bytes": 10848616448
+    },
+    {
+      "time": 1789726743.2978601,
+      "rss_bytes": 10848616448
+    },
+    {
+      "time": 1789726744.309503,
+      "rss_bytes": 10848616448
+    },
+    {
+      "time": 1789726745.321177,
+      "rss_bytes": 10848616448
+    },
+    {
+      "time": 1789726746.3313868,
+      "rss_bytes": 10848616448
+    },
+    {
+      "time": 1789726747.3426182,
+      "rss_bytes": 10848616448
+    },
+    {
+      "time": 1789726748.351706,
+      "rss_bytes": 10848665600
+    },
+    {
+      "time": 1789726749.360523,
+      "rss_bytes": 10848665600
+    },
+    {
+      "time": 1789726750.369685,
+      "rss_bytes": 10848665600
+    },
+    {
+      "time": 1789726751.375134,
+      "rss_bytes": 10848714752
+    },
+    {
+      "time": 1789726752.384331,
+      "rss_bytes": 10848714752
+    },
+    {
+      "time": 1789726753.39342,
+      "rss_bytes": 10848714752
+    },
+    {
+      "time": 1789726754.4027772,
+      "rss_bytes": 11005640704
+    },
+    {
+      "time": 1789726755.4122381,
+      "rss_bytes": 11005640704
+    },
+    {
+      "time": 1789726756.423263,
+      "rss_bytes": 11005657088
+    },
+    {
+      "time": 1789726757.442683,
+      "rss_bytes": 11005657088
+    },
+    {
+      "time": 1789726758.4535549,
+      "rss_bytes": 11005657088
+    },
+    {
+      "time": 1789726759.46474,
+      "rss_bytes": 11005657088
+    },
+    {
+      "time": 1789726760.4754822,
+      "rss_bytes": 11005657088
+    },
+    {
+      "time": 1789726761.486878,
+      "rss_bytes": 11005673472
+    },
+    {
+      "time": 1789726762.497225,
+      "rss_bytes": 11005673472
+    },
+    {
+      "time": 1789726763.5051441,
+      "rss_bytes": 11005689856
+    },
+    {
+      "time": 1789726764.515209,
+      "rss_bytes": 11005722624
+    },
+    {
+      "time": 1789726765.524385,
+      "rss_bytes": 11005722624
+    },
+    {
+      "time": 1789726766.532705,
+      "rss_bytes": 11005722624
+    },
+    {
+      "time": 1789726767.541893,
+      "rss_bytes": 11005722624
+    },
+    {
+      "time": 1789726768.551033,
+      "rss_bytes": 11005722624
+    },
+    {
+      "time": 1789726769.560116,
+      "rss_bytes": 11005722624
+    },
+    {
+      "time": 1789726770.5692348,
+      "rss_bytes": 11005722624
+    },
+    {
+      "time": 1789726771.580328,
+      "rss_bytes": 11005739008
+    },
+    {
+      "time": 1789726772.591297,
+      "rss_bytes": 11005739008
+    },
+    {
+      "time": 1789726773.601881,
+      "rss_bytes": 11005739008
+    },
+    {
+      "time": 1789726774.612733,
+      "rss_bytes": 11005739008
+    },
+    {
+      "time": 1789726775.62381,
+      "rss_bytes": 11005739008
+    },
+    {
+      "time": 1789726776.634529,
+      "rss_bytes": 11005739008
+    },
+    {
+      "time": 1789726777.645282,
+      "rss_bytes": 11005739008
+    },
+    {
+      "time": 1789726778.65585,
+      "rss_bytes": 11005739008
+    },
+    {
+      "time": 1789726779.6671538,
+      "rss_bytes": 11005739008
+    },
+    {
+      "time": 1789726780.677815,
+      "rss_bytes": 11006246912
+    },
+    {
+      "time": 1789726781.686909,
+      "rss_bytes": 11006246912
+    },
+    {
+      "time": 1789726782.695897,
+      "rss_bytes": 11006246912
+    },
+    {
+      "time": 1789726783.705052,
+      "rss_bytes": 11006590976
+    },
+    {
+      "time": 1789726784.713566,
+      "rss_bytes": 11006590976
+    },
+    {
+      "time": 1789726785.7227032,
+      "rss_bytes": 11006590976
+    },
+    {
+      "time": 1789726786.7317429,
+      "rss_bytes": 11007459328
+    },
+    {
+      "time": 1789726787.7408,
+      "rss_bytes": 11007459328
+    },
+    {
+      "time": 1789726788.7500858,
+      "rss_bytes": 11007459328
+    },
+    {
+      "time": 1789726789.758621,
+      "rss_bytes": 11008638976
+    },
+    {
+      "time": 1789726790.767495,
+      "rss_bytes": 11008638976
+    },
+    {
+      "time": 1789726791.7764192,
+      "rss_bytes": 11008638976
+    },
+    {
+      "time": 1789726792.7855659,
+      "rss_bytes": 11009687552
+    },
+    {
+      "time": 1789726793.794369,
+      "rss_bytes": 11009687552
+    },
+    {
+      "time": 1789726794.80351,
+      "rss_bytes": 11009687552
+    },
+    {
+      "time": 1789726795.812619,
+      "rss_bytes": 11010719744
+    },
+    {
+      "time": 1789726796.8219001,
+      "rss_bytes": 11010719744
+    },
+    {
+      "time": 1789726797.828213,
+      "rss_bytes": 11010719744
+    },
+    {
+      "time": 1789726798.837319,
+      "rss_bytes": 11011227648
+    },
+    {
+      "time": 1789726799.846432,
+      "rss_bytes": 11011227648
+    },
+    {
+      "time": 1789726800.852452,
+      "rss_bytes": 11011227648
+    },
+    {
+      "time": 1789726801.857501,
+      "rss_bytes": 11011817472
+    },
+    {
+      "time": 1789726802.8668978,
+      "rss_bytes": 11011817472
+    },
+    {
+      "time": 1789726803.8760068,
+      "rss_bytes": 11011817472
+    },
+    {
+      "time": 1789726804.8848698,
+      "rss_bytes": 11011883008
+    },
+    {
+      "time": 1789726805.895981,
+      "rss_bytes": 11011981312
+    },
+    {
+      "time": 1789726806.905659,
+      "rss_bytes": 11011981312
+    },
+    {
+      "time": 1789726807.916759,
+      "rss_bytes": 11011981312
+    },
+    {
+      "time": 1789726808.9275699,
+      "rss_bytes": 11011997696
+    },
+    {
+      "time": 1789726809.939615,
+      "rss_bytes": 11011997696
+    },
+    {
+      "time": 1789726810.950861,
+      "rss_bytes": 11011997696
+    },
+    {
+      "time": 1789726811.961937,
+      "rss_bytes": 11012014080
+    },
+    {
+      "time": 1789726812.9695601,
+      "rss_bytes": 11012014080
+    },
+    {
+      "time": 1789726813.9805062,
+      "rss_bytes": 11012014080
+    },
+    {
+      "time": 1789726814.9913862,
+      "rss_bytes": 11012014080
+    },
+    {
+      "time": 1789726816.000421,
+      "rss_bytes": 11012096000
+    },
+    {
+      "time": 1789726817.0094469,
+      "rss_bytes": 11012096000
+    },
+    {
+      "time": 1789726818.0186539,
+      "rss_bytes": 11012096000
+    },
+    {
+      "time": 1789726819.027776,
+      "rss_bytes": 11012096000
+    },
+    {
+      "time": 1789726820.036978,
+      "rss_bytes": 11012096000
+    },
+    {
+      "time": 1789726821.046262,
+      "rss_bytes": 11012096000
+    },
+    {
+      "time": 1789726822.055517,
+      "rss_bytes": 11012096000
+    },
+    {
+      "time": 1789726823.064548,
+      "rss_bytes": 11012096000
+    },
+    {
+      "time": 1789726824.073802,
+      "rss_bytes": 11012227072
+    },
+    {
+      "time": 1789726825.0829499,
+      "rss_bytes": 11012227072
+    },
+    {
+      "time": 1789726826.0920022,
+      "rss_bytes": 11012227072
+    },
+    {
+      "time": 1789726827.101273,
+      "rss_bytes": 11012227072
+    },
+    {
+      "time": 1789726828.107877,
+      "rss_bytes": 11012227072
+    },
+    {
+      "time": 1789726829.1170719,
+      "rss_bytes": 11012227072
+    },
+    {
+      "time": 1789726830.126199,
+      "rss_bytes": 11012227072
+    },
+    {
+      "time": 1789726831.130363,
+      "rss_bytes": 11012227072
+    },
+    {
+      "time": 1789726832.138645,
+      "rss_bytes": 11012227072
+    },
+    {
+      "time": 1789726833.147902,
+      "rss_bytes": 11012227072
+    },
+    {
+      "time": 1789726834.157266,
+      "rss_bytes": 11012227072
+    },
+    {
+      "time": 1789726835.166795,
+      "rss_bytes": 11012259840
+    },
+    {
+      "time": 1789726836.175947,
+      "rss_bytes": 11012259840
+    },
+    {
+      "time": 1789726837.1849852,
+      "rss_bytes": 11012259840
+    },
+    {
+      "time": 1789726838.194203,
+      "rss_bytes": 11012292608
+    },
+    {
+      "time": 1789726839.203797,
+      "rss_bytes": 11012292608
+    },
+    {
+      "time": 1789726840.214449,
+      "rss_bytes": 11012292608
+    },
+    {
+      "time": 1789726841.225497,
+      "rss_bytes": 11012292608
+    },
+    {
+      "time": 1789726842.235905,
+      "rss_bytes": 11012292608
+    },
+    {
+      "time": 1789726843.246104,
+      "rss_bytes": 11012292608
+    },
+    {
+      "time": 1789726844.255457,
+      "rss_bytes": 11012308992
+    },
+    {
+      "time": 1789726845.265601,
+      "rss_bytes": 11012308992
+    },
+    {
+      "time": 1789726846.275939,
+      "rss_bytes": 11012308992
+    },
+    {
+      "time": 1789726847.287391,
+      "rss_bytes": 11012325376
+    },
+    {
+      "time": 1789726848.2985249,
+      "rss_bytes": 11012325376
+    },
+    {
+      "time": 1789726849.3075578,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726850.316454,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726851.32531,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726852.33218,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726853.3409631,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726854.350096,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726855.3592,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726856.363583,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726857.3725,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726858.3816938,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726859.391828,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726860.406635,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726861.4180968,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726862.433398,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726863.443734,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726864.450057,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726865.459009,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726866.463507,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726867.472803,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726868.482031,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726869.491642,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726870.4982882,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726871.507514,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726872.516901,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726873.527221,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726874.537179,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726875.5473301,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726876.557558,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726877.568419,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726878.5798929,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726879.5911748,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726880.601683,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726881.612365,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726882.622388,
+      "rss_bytes": 11012358144
+    },
+    {
+      "time": 1789726883.631528,
+      "rss_bytes": 11014651904
+    },
+    {
+      "time": 1789726884.641272,
+      "rss_bytes": 11014651904
+    },
+    {
+      "time": 1789726885.65053,
+      "rss_bytes": 11014651904
+    },
+    {
+      "time": 1789726886.659611,
+      "rss_bytes": 11014651904
+    },
+    {
+      "time": 1789726887.668736,
+      "rss_bytes": 11014651904
+    },
+    {
+      "time": 1789726888.677662,
+      "rss_bytes": 11014651904
+    },
+    {
+      "time": 1789726889.683914,
+      "rss_bytes": 11014651904
+    },
+    {
+      "time": 1789726890.691218,
+      "rss_bytes": 11014651904
+    },
+    {
+      "time": 1789726891.700151,
+      "rss_bytes": 11014651904
+    },
+    {
+      "time": 1789726892.707922,
+      "rss_bytes": 11014651904
+    },
+    {
+      "time": 1789726893.717057,
+      "rss_bytes": 11014651904
+    },
+    {
+      "time": 1789726894.726197,
+      "rss_bytes": 11014651904
+    },
+    {
+      "time": 1789726895.735632,
+      "rss_bytes": 11014651904
+    },
+    {
+      "time": 1789726896.744899,
+      "rss_bytes": 11014651904
+    },
+    {
+      "time": 1789726897.754484,
+      "rss_bytes": 11014651904
+    },
+    {
+      "time": 1789726898.764025,
+      "rss_bytes": 11014651904
+    },
+    {
+      "time": 1789726899.773122,
+      "rss_bytes": 11014651904
+    },
+    {
+      "time": 1789726900.77966,
+      "rss_bytes": 11014651904
+    },
+    {
+      "time": 1789726901.7839491,
+      "rss_bytes": 11014914048
+    },
+    {
+      "time": 1789726902.7932549,
+      "rss_bytes": 11014914048
+    },
+    {
+      "time": 1789726903.802233,
+      "rss_bytes": 11015831552
+    },
+    {
+      "time": 1789726904.811321,
+      "rss_bytes": 11015831552
+    },
+    {
+      "time": 1789726905.820548,
+      "rss_bytes": 11015831552
+    },
+    {
+      "time": 1789726906.8297322,
+      "rss_bytes": 11016880128
+    },
+    {
+      "time": 1789726907.83889,
+      "rss_bytes": 11016880128
+    },
+    {
+      "time": 1789726908.848226,
+      "rss_bytes": 11016880128
+    },
+    {
+      "time": 1789726909.856779,
+      "rss_bytes": 11017928704
+    },
+    {
+      "time": 1789726910.865669,
+      "rss_bytes": 11017928704
+    },
+    {
+      "time": 1789726911.874526,
+      "rss_bytes": 11017928704
+    },
+    {
+      "time": 1789726912.8836238,
+      "rss_bytes": 11018977280
+    },
+    {
+      "time": 1789726913.8926342,
+      "rss_bytes": 11018977280
+    },
+    {
+      "time": 1789726914.9016519,
+      "rss_bytes": 11018977280
+    },
+    {
+      "time": 1789726915.9107342,
+      "rss_bytes": 11020189696
+    },
+    {
+      "time": 1789726916.919837,
+      "rss_bytes": 11020189696
+    },
+    {
+      "time": 1789726917.928847,
+      "rss_bytes": 11020189696
+    },
+    {
+      "time": 1789726918.937968,
+      "rss_bytes": 11021238272
+    },
+    {
+      "time": 1789726919.946943,
+      "rss_bytes": 11021238272
+    },
+    {
+      "time": 1789726920.956094,
+      "rss_bytes": 11021238272
+    },
+    {
+      "time": 1789726921.965035,
+      "rss_bytes": 11022286848
+    },
+    {
+      "time": 1789726922.974369,
+      "rss_bytes": 11022286848
+    },
+    {
+      "time": 1789726923.982421,
+      "rss_bytes": 11022286848
+    },
+    {
+      "time": 1789726924.991362,
+      "rss_bytes": 11023335424
+    },
+    {
+      "time": 1789726926.000576,
+      "rss_bytes": 11023335424
+    },
+    {
+      "time": 1789726927.0098538,
+      "rss_bytes": 11023335424
+    },
+    {
+      "time": 1789726928.0190878,
+      "rss_bytes": 11024547840
+    },
+    {
+      "time": 1789726929.028026,
+      "rss_bytes": 11024547840
+    },
+    {
+      "time": 1789726930.036939,
+      "rss_bytes": 11024547840
+    },
+    {
+      "time": 1789726931.045779,
+      "rss_bytes": 11025596416
+    },
+    {
+      "time": 1789726932.055008,
+      "rss_bytes": 11025596416
+    },
+    {
+      "time": 1789726933.062832,
+      "rss_bytes": 11025596416
+    },
+    {
+      "time": 1789726934.071744,
+      "rss_bytes": 11025596416
+    },
+    {
+      "time": 1789726935.080668,
+      "rss_bytes": 11026644992
+    },
+    {
+      "time": 1789726936.089792,
+      "rss_bytes": 11026644992
+    },
+    {
+      "time": 1789726937.099251,
+      "rss_bytes": 11026644992
+    },
+    {
+      "time": 1789726938.1082308,
+      "rss_bytes": 11027693568
+    },
+    {
+      "time": 1789726939.117432,
+      "rss_bytes": 11027693568
+    },
+    {
+      "time": 1789726940.125546,
+      "rss_bytes": 11027693568
+    },
+    {
+      "time": 1789726941.134795,
+      "rss_bytes": 11028905984
+    },
+    {
+      "time": 1789726942.143855,
+      "rss_bytes": 11028905984
+    },
+    {
+      "time": 1789726943.153163,
+      "rss_bytes": 11028905984
+    },
+    {
+      "time": 1789726944.159441,
+      "rss_bytes": 11028905984
+    },
+    {
+      "time": 1789726945.168231,
+      "rss_bytes": 11029954560
+    },
+    {
+      "time": 1789726946.1750321,
+      "rss_bytes": 11029954560
+    },
+    {
+      "time": 1789726947.1838841,
+      "rss_bytes": 11029954560
+    },
+    {
+      "time": 1789726948.192693,
+      "rss_bytes": 11031003136
+    },
+    {
+      "time": 1789726949.201081,
+      "rss_bytes": 11031003136
+    },
+    {
+      "time": 1789726950.21008,
+      "rss_bytes": 11031003136
+    },
+    {
+      "time": 1789726951.219373,
+      "rss_bytes": 11031003136
+    },
+    {
+      "time": 1789726952.228569,
+      "rss_bytes": 10544873472
+    },
+    {
+      "time": 1789726953.238004,
+      "rss_bytes": 10544873472
+    },
+    {
+      "time": 1789726954.2472901,
+      "rss_bytes": 10544873472
+    },
+    {
+      "time": 1789726955.2569442,
+      "rss_bytes": 10544873472
+    },
+    {
+      "time": 1789726956.2662022,
+      "rss_bytes": 10546085888
+    },
+    {
+      "time": 1789726957.275511,
+      "rss_bytes": 10546085888
+    },
+    {
+      "time": 1789726958.284837,
+      "rss_bytes": 10546085888
+    },
+    {
+      "time": 1789726959.293916,
+      "rss_bytes": 10547134464
+    },
+    {
+      "time": 1789726960.303424,
+      "rss_bytes": 10547134464
+    },
+    {
+      "time": 1789726961.3097432,
+      "rss_bytes": 10547134464
+    },
+    {
+      "time": 1789726962.319076,
+      "rss_bytes": 10547134464
+    },
+    {
+      "time": 1789726963.328178,
+      "rss_bytes": 10548183040
+    },
+    {
+      "time": 1789726964.333735,
+      "rss_bytes": 10548183040
+    },
+    {
+      "time": 1789726965.3427389,
+      "rss_bytes": 10548183040
+    },
+    {
+      "time": 1789726966.3523252,
+      "rss_bytes": 10548183040
+    },
+    {
+      "time": 1789726967.362122,
+      "rss_bytes": 10549231616
+    },
+    {
+      "time": 1789726968.372045,
+      "rss_bytes": 10549231616
+    },
+    {
+      "time": 1789726969.380855,
+      "rss_bytes": 10549231616
+    },
+    {
+      "time": 1789726970.3898098,
+      "rss_bytes": 10549231616
+    },
+    {
+      "time": 1789726971.398649,
+      "rss_bytes": 10549231616
+    },
+    {
+      "time": 1789726972.407543,
+      "rss_bytes": 10550427648
+    },
+    {
+      "time": 1789726973.4133172,
+      "rss_bytes": 10550427648
+    },
+    {
+      "time": 1789726974.4230762,
+      "rss_bytes": 10550427648
+    },
+    {
+      "time": 1789726975.432024,
+      "rss_bytes": 10550427648
+    },
+    {
+      "time": 1789726976.440547,
+      "rss_bytes": 10551476224
+    },
+    {
+      "time": 1789726977.449378,
+      "rss_bytes": 10551476224
+    },
+    {
+      "time": 1789726978.458932,
+      "rss_bytes": 10551476224
+    },
+    {
+      "time": 1789726979.466253,
+      "rss_bytes": 10551476224
+    },
+    {
+      "time": 1789726980.475101,
+      "rss_bytes": 10551476224
+    },
+    {
+      "time": 1789726981.480233,
+      "rss_bytes": 10552000512
+    },
+    {
+      "time": 1789726982.4875379,
+      "rss_bytes": 10552000512
+    },
+    {
+      "time": 1789726983.497056,
+      "rss_bytes": 10552000512
+    },
+    {
+      "time": 1789726984.506057,
+      "rss_bytes": 10552000512
+    },
+    {
+      "time": 1789726985.515148,
+      "rss_bytes": 10552000512
+    },
+    {
+      "time": 1789726986.524176,
+      "rss_bytes": 10708910080
+    },
+    {
+      "time": 1789726987.534286,
+      "rss_bytes": 10708910080
+    },
+    {
+      "time": 1789726988.543453,
+      "rss_bytes": 10708910080
+    },
+    {
+      "time": 1789726989.552465,
+      "rss_bytes": 10708910080
+    },
+    {
+      "time": 1789726990.562036,
+      "rss_bytes": 10708910080
+    },
+    {
+      "time": 1789726991.5719192,
+      "rss_bytes": 10865852416
+    },
+    {
+      "time": 1789726992.580556,
+      "rss_bytes": 10865852416
+    },
+    {
+      "time": 1789726993.5891562,
+      "rss_bytes": 10865852416
+    },
+    {
+      "time": 1789726994.5957818,
+      "rss_bytes": 11022778368
+    },
+    {
+      "time": 1789726995.605078,
+      "rss_bytes": 11025760256
+    },
+    {
+      "time": 1789726996.617099,
+      "rss_bytes": 11025760256
+    },
+    {
+      "time": 1789726997.62914,
+      "rss_bytes": 11025760256
+    },
+    {
+      "time": 1789726998.643462,
+      "rss_bytes": 11025891328
+    },
+    {
+      "time": 1789726999.653833,
+      "rss_bytes": 11025891328
+    },
+    {
+      "time": 1789727000.665069,
+      "rss_bytes": 11025891328
+    },
+    {
+      "time": 1789727001.677715,
+      "rss_bytes": 11025891328
+    },
+    {
+      "time": 1789727002.689333,
+      "rss_bytes": 11025891328
+    },
+    {
+      "time": 1789727003.700863,
+      "rss_bytes": 11025891328
+    },
+    {
+      "time": 1789727004.7130308,
+      "rss_bytes": 11025891328
+    },
+    {
+      "time": 1789727005.726107,
+      "rss_bytes": 11025907712
+    },
+    {
+      "time": 1789727006.749046,
+      "rss_bytes": 11025907712
+    },
+    {
+      "time": 1789727007.7634292,
+      "rss_bytes": 11025907712
+    },
+    {
+      "time": 1789727008.775035,
+      "rss_bytes": 11025907712
+    },
+    {
+      "time": 1789727009.7878468,
+      "rss_bytes": 11025907712
+    },
+    {
+      "time": 1789727010.801821,
+      "rss_bytes": 11025907712
+    },
+    {
+      "time": 1789727011.812832,
+      "rss_bytes": 11025907712
+    },
+    {
+      "time": 1789727012.8222442,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727013.831727,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727014.841002,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727015.850685,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727016.855581,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727017.864935,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727018.8742862,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727019.883531,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727020.8926878,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727021.902098,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727022.911071,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727023.9202409,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727024.9296498,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727025.94558,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727026.9520588,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727027.961154,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727028.966775,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727029.975549,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727030.984543,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727031.993695,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727033.002712,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727034.011549,
+      "rss_bytes": 11028185088
+    },
+    {
+      "time": 1789727035.0206301,
+      "rss_bytes": 11028316160
+    },
+    {
+      "time": 1789727036.029848,
+      "rss_bytes": 11028316160
+    },
+    {
+      "time": 1789727037.0450602,
+      "rss_bytes": 11028316160
+    },
+    {
+      "time": 1789727038.054192,
+      "rss_bytes": 11028316160
+    },
+    {
+      "time": 1789727039.0632792,
+      "rss_bytes": 11028316160
+    },
+    {
+      "time": 1789727040.0725179,
+      "rss_bytes": 11028316160
+    },
+    {
+      "time": 1789727041.080273,
+      "rss_bytes": 11028316160
+    },
+    {
+      "time": 1789727042.084548,
+      "rss_bytes": 11028316160
+    },
+    {
+      "time": 1789727043.093935,
+      "rss_bytes": 11028316160
+    },
+    {
+      "time": 1789727044.103116,
+      "rss_bytes": 11028316160
+    },
+    {
+      "time": 1789727045.112257,
+      "rss_bytes": 11028316160
+    },
+    {
+      "time": 1789727046.1211672,
+      "rss_bytes": 11028316160
+    },
+    {
+      "time": 1789727047.130215,
+      "rss_bytes": 11028316160
+    },
+    {
+      "time": 1789727048.1393511,
+      "rss_bytes": 11028480000
+    },
+    {
+      "time": 1789727049.1484108,
+      "rss_bytes": 11028480000
+    },
+    {
+      "time": 1789727050.155494,
+      "rss_bytes": 11028480000
+    },
+    {
+      "time": 1789727051.1648,
+      "rss_bytes": 11028480000
+    },
+    {
+      "time": 1789727052.174019,
+      "rss_bytes": 11028480000
+    },
+    {
+      "time": 1789727053.183163,
+      "rss_bytes": 11028480000
+    },
+    {
+      "time": 1789727054.192448,
+      "rss_bytes": 11028480000
+    },
+    {
+      "time": 1789727055.2014248,
+      "rss_bytes": 11028480000
+    },
+    {
+      "time": 1789727056.210298,
+      "rss_bytes": 11028480000
+    },
+    {
+      "time": 1789727057.219552,
+      "rss_bytes": 11028480000
+    },
+    {
+      "time": 1789727058.2273579,
+      "rss_bytes": 11028480000
+    },
+    {
+      "time": 1789727059.236715,
+      "rss_bytes": 11028480000
+    },
+    {
+      "time": 1789727060.244929,
+      "rss_bytes": 11028480000
+    },
+    {
+      "time": 1789727061.254525,
+      "rss_bytes": 11028480000
+    },
+    {
+      "time": 1789727062.26076,
+      "rss_bytes": 11028643840
+    },
+    {
+      "time": 1789727063.269547,
+      "rss_bytes": 11028643840
+    },
+    {
+      "time": 1789727064.278566,
+      "rss_bytes": 11028643840
+    },
+    {
+      "time": 1789727065.28623,
+      "rss_bytes": 11028643840
+    },
+    {
+      "time": 1789727066.295512,
+      "rss_bytes": 11028643840
+    },
+    {
+      "time": 1789727067.304456,
+      "rss_bytes": 11028643840
+    },
+    {
+      "time": 1789727068.310317,
+      "rss_bytes": 11028643840
+    },
+    {
+      "time": 1789727069.317492,
+      "rss_bytes": 11028643840
+    },
+    {
+      "time": 1789727070.3266869,
+      "rss_bytes": 11028643840
+    },
+    {
+      "time": 1789727071.3360262,
+      "rss_bytes": 11028643840
+    },
+    {
+      "time": 1789727072.344993,
+      "rss_bytes": 11028643840
+    },
+    {
+      "time": 1789727073.3541691,
+      "rss_bytes": 11028643840
+    },
+    {
+      "time": 1789727074.362824,
+      "rss_bytes": 11028643840
+    },
+    {
+      "time": 1789727075.372226,
+      "rss_bytes": 11028643840
+    },
+    {
+      "time": 1789727076.381952,
+      "rss_bytes": 11028807680
+    },
+    {
+      "time": 1789727077.391337,
+      "rss_bytes": 11028807680
+    },
+    {
+      "time": 1789727078.4014468,
+      "rss_bytes": 11028807680
+    },
+    {
+      "time": 1789727079.411184,
+      "rss_bytes": 11028807680
+    },
+    {
+      "time": 1789727080.421052,
+      "rss_bytes": 11028807680
+    },
+    {
+      "time": 1789727081.427945,
+      "rss_bytes": 11028807680
+    },
+    {
+      "time": 1789727082.4367738,
+      "rss_bytes": 11028807680
+    },
+    {
+      "time": 1789727083.4460301,
+      "rss_bytes": 11028807680
+    },
+    {
+      "time": 1789727084.45488,
+      "rss_bytes": 11028807680
+    },
+    {
+      "time": 1789727085.464175,
+      "rss_bytes": 11028807680
+    },
+    {
+      "time": 1789727086.4733162,
+      "rss_bytes": 11028807680
+    },
+    {
+      "time": 1789727087.482404,
+      "rss_bytes": 11028807680
+    },
+    {
+      "time": 1789727088.487026,
+      "rss_bytes": 11028807680
+    },
+    {
+      "time": 1789727089.495584,
+      "rss_bytes": 11028807680
+    },
+    {
+      "time": 1789727090.5044842,
+      "rss_bytes": 11028807680
+    },
+    {
+      "time": 1789727091.513288,
+      "rss_bytes": 11028807680
+    },
+    {
+      "time": 1789727092.522154,
+      "rss_bytes": 11028807680
+    },
+    {
+      "time": 1789727093.5289369,
+      "rss_bytes": 11028807680
+    },
+    {
+      "time": 1789727094.53384,
+      "rss_bytes": 10555260928
+    },
+    {
+      "time": 1789727095.542639,
+      "rss_bytes": 10555260928
+    },
+    {
+      "time": 1789727096.551685,
+      "rss_bytes": 10555260928
+    },
+    {
+      "time": 1789727097.5612748,
+      "rss_bytes": 10555260928
+    },
+    {
+      "time": 1789727098.5706701,
+      "rss_bytes": 10555260928
+    },
+    {
+      "time": 1789727099.579587,
+      "rss_bytes": 10555260928
+    },
+    {
+      "time": 1789727100.589362,
+      "rss_bytes": 10555260928
+    },
+    {
+      "time": 1789727101.598324,
+      "rss_bytes": 10555260928
+    },
+    {
+      "time": 1789727102.608199,
+      "rss_bytes": 10555260928
+    },
+    {
+      "time": 1789727103.6182568,
+      "rss_bytes": 10555260928
+    },
+    {
+      "time": 1789727104.62784,
+      "rss_bytes": 10555260928
+    },
+    {
+      "time": 1789727105.637635,
+      "rss_bytes": 10555260928
+    },
+    {
+      "time": 1789727106.647446,
+      "rss_bytes": 10555260928
+    },
+    {
+      "time": 1789727107.657546,
+      "rss_bytes": 10555260928
+    },
+    {
+      "time": 1789727108.666937,
+      "rss_bytes": 10555260928
+    },
+    {
+      "time": 1789727109.6753879,
+      "rss_bytes": 10555260928
+    },
+    {
+      "time": 1789727110.6854131,
+      "rss_bytes": 10555260928
+    },
+    {
+      "time": 1789727111.694585,
+      "rss_bytes": 10555359232
+    },
+    {
+      "time": 1789727112.70453,
+      "rss_bytes": 10555359232
+    },
+    {
+      "time": 1789727113.7136042,
+      "rss_bytes": 10555359232
+    },
+    {
+      "time": 1789727114.72319,
+      "rss_bytes": 10555359232
+    },
+    {
+      "time": 1789727115.733189,
+      "rss_bytes": 10555359232
+    },
+    {
+      "time": 1789727116.7420118,
+      "rss_bytes": 10555359232
+    },
+    {
+      "time": 1789727117.752149,
+      "rss_bytes": 10555359232
+    },
+    {
+      "time": 1789727118.75691,
+      "rss_bytes": 10555359232
+    },
+    {
+      "time": 1789727119.767026,
+      "rss_bytes": 10555359232
+    },
+    {
+      "time": 1789727120.7764359,
+      "rss_bytes": 10555359232
+    },
+    {
+      "time": 1789727121.78639,
+      "rss_bytes": 10555359232
+    },
+    {
+      "time": 1789727122.7925491,
+      "rss_bytes": 10555359232
+    },
+    {
+      "time": 1789727123.801281,
+      "rss_bytes": 10555359232
+    },
+    {
+      "time": 1789727124.8107882,
+      "rss_bytes": 10555359232
+    },
+    {
+      "time": 1789727125.8196821,
+      "rss_bytes": 10712268800
+    },
+    {
+      "time": 1789727126.829244,
+      "rss_bytes": 10712268800
+    },
+    {
+      "time": 1789727127.838847,
+      "rss_bytes": 10712268800
+    },
+    {
+      "time": 1789727128.848746,
+      "rss_bytes": 10712268800
+    },
+    {
+      "time": 1789727129.8579452,
+      "rss_bytes": 10869227520
+    },
+    {
+      "time": 1789727130.867968,
+      "rss_bytes": 10869227520
+    },
+    {
+      "time": 1789727131.87676,
+      "rss_bytes": 10869227520
+    },
+    {
+      "time": 1789727132.882858,
+      "rss_bytes": 10869227520
+    },
+    {
+      "time": 1789727133.89193,
+      "rss_bytes": 10869227520
+    },
+    {
+      "time": 1789727134.902512,
+      "rss_bytes": 11026137088
+    },
+    {
+      "time": 1789727135.912096,
+      "rss_bytes": 11029135360
+    },
+    {
+      "time": 1789727136.9174001,
+      "rss_bytes": 11029135360
+    },
+    {
+      "time": 1789727137.927982,
+      "rss_bytes": 11029135360
+    },
+    {
+      "time": 1789727138.937459,
+      "rss_bytes": 11029135360
+    },
+    {
+      "time": 1789727139.958146,
+      "rss_bytes": 11029135360
+    },
+    {
+      "time": 1789727140.977034,
+      "rss_bytes": 11029135360
+    },
+    {
+      "time": 1789727141.991379,
+      "rss_bytes": 11029135360
+    },
+    {
+      "time": 1789727143.004908,
+      "rss_bytes": 11029135360
+    },
+    {
+      "time": 1789727144.014122,
+      "rss_bytes": 11029135360
+    },
+    {
+      "time": 1789727145.031056,
+      "rss_bytes": 11029135360
+    },
+    {
+      "time": 1789727146.042119,
+      "rss_bytes": 11029135360
+    },
+    {
+      "time": 1789727147.047078,
+      "rss_bytes": 11029135360
+    },
+    {
+      "time": 1789727148.057238,
+      "rss_bytes": 11029135360
+    },
+    {
+      "time": 1789727149.062912,
+      "rss_bytes": 11029135360
+    },
+    {
+      "time": 1789727150.079867,
+      "rss_bytes": 11029135360
+    },
+    {
+      "time": 1789727151.095082,
+      "rss_bytes": 11029135360
+    },
+    {
+      "time": 1789727152.109857,
+      "rss_bytes": 11029135360
+    },
+    {
+      "time": 1789727153.126327,
+      "rss_bytes": 11029135360
+    },
+    {
+      "time": 1789727154.1371121,
+      "rss_bytes": 11029135360
+    },
+    {
+      "time": 1789727155.1469061,
+      "rss_bytes": 11029168128
+    },
+    {
+      "time": 1789727156.1731572,
+      "rss_bytes": 11029168128
+    },
+    {
+      "time": 1789727157.190596,
+      "rss_bytes": 11029168128
+    },
+    {
+      "time": 1789727158.213268,
+      "rss_bytes": 11029168128
+    },
+    {
+      "time": 1789727159.224235,
+      "rss_bytes": 11029168128
+    },
+    {
+      "time": 1789727160.235605,
+      "rss_bytes": 11029168128
+    },
+    {
+      "time": 1789727161.248828,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727162.2661738,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727163.2718542,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727164.2816288,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727165.290569,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727166.299514,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727167.3082,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727168.317614,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727169.327793,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727170.338366,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727171.348382,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727172.3585122,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727173.3659039,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727174.3716989,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727175.381836,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727176.3906481,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727177.39969,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727178.4055722,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727179.414839,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727180.424523,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727181.432273,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727182.442406,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727183.452514,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727184.462571,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727185.4691598,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727186.474196,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727187.498625,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727188.5065448,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727189.5153952,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727190.524559,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727191.533644,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727192.543305,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727193.553374,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727194.563759,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727195.57305,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727196.582575,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727197.5921862,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727198.60116,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727199.609992,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727200.619991,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727201.630055,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727202.639497,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727203.646915,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727204.657424,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727205.6621819,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727206.668137,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727207.677294,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727208.686643,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727209.695976,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727210.705236,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727211.7117708,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727212.721232,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727213.7319071,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727214.742131,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727215.752178,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727216.7611399,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727217.771093,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727218.7804642,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727219.790655,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727220.7996511,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727221.8097239,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727222.819823,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727223.8288488,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727224.8389919,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727225.84897,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727226.857265,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727227.867292,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727228.876771,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727229.8870552,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727230.8958368,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727231.903117,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727232.913055,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727233.923201,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727234.9329238,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727235.942821,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727236.951829,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727237.962125,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727238.9716659,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727239.981687,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727240.990664,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727242.001086,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727243.0084321,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727244.0187361,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727245.028237,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727246.038143,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727247.0480058,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727248.058219,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727249.068147,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727250.078318,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727251.087339,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727252.097534,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727253.10708,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727254.117253,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727255.127038,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727256.133151,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727257.1429188,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727258.152716,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727259.162443,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727260.172513,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727261.184818,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727262.194716,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727263.204781,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727264.214528,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727265.224204,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727266.234098,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727267.244043,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727268.2529762,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727269.26254,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727270.272052,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727271.280761,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727272.290447,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727273.299832,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727274.3093078,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727275.313667,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727276.319523,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727277.328959,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727278.338302,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727279.3477309,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727280.357553,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727281.3673248,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727282.3766341,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727283.3862321,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727284.3958468,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727285.40584,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727286.41552,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727287.424955,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727288.434083,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727289.443532,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727290.4518862,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727291.4611351,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727292.469034,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727293.478379,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727294.48816,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727295.497961,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727296.507339,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727297.516463,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727298.526422,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727299.5365472,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727300.545814,
+      "rss_bytes": 10555473920
+    },
+    {
+      "time": 1789727301.555414,
+      "rss_bytes": 10712383488
+    },
+    {
+      "time": 1789727302.5619662,
+      "rss_bytes": 10712383488
+    },
+    {
+      "time": 1789727303.5688791,
+      "rss_bytes": 10712383488
+    },
+    {
+      "time": 1789727304.578211,
+      "rss_bytes": 10712383488
+    },
+    {
+      "time": 1789727305.5871968,
+      "rss_bytes": 10869293056
+    },
+    {
+      "time": 1789727306.5944161,
+      "rss_bytes": 10869293056
+    },
+    {
+      "time": 1789727307.603369,
+      "rss_bytes": 10869293056
+    },
+    {
+      "time": 1789727308.6133661,
+      "rss_bytes": 10869293056
+    },
+    {
+      "time": 1789727309.6227992,
+      "rss_bytes": 10869293056
+    },
+    {
+      "time": 1789727310.6322792,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727311.642196,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727312.6528718,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727313.6665878,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727314.672533,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727315.683639,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727316.704834,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727317.719349,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727318.730148,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727319.745815,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727320.752063,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727321.7693708,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727322.793695,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727323.820608,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727324.836843,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727325.845109,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727326.85859,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727327.8634791,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727328.873528,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727329.889611,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727330.900575,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727331.919939,
+      "rss_bytes": 11029184512
+    },
+    {
+      "time": 1789727332.928355,
+      "rss_bytes": 11029463040
+    },
+    {
+      "time": 1789727333.9372249,
+      "rss_bytes": 11029463040
+    },
+    {
+      "time": 1789727334.946378,
+      "rss_bytes": 11029463040
+    },
+    {
+      "time": 1789727335.9510741,
+      "rss_bytes": 11029463040
+    },
+    {
+      "time": 1789727336.9565198,
+      "rss_bytes": 11029463040
+    },
+    {
+      "time": 1789727337.966352,
+      "rss_bytes": 11029463040
+    },
+    {
+      "time": 1789727338.976041,
+      "rss_bytes": 11029463040
+    },
+    {
+      "time": 1789727339.9850729,
+      "rss_bytes": 11029463040
+    },
+    {
+      "time": 1789727340.99391,
+      "rss_bytes": 11029512192
+    },
+    {
+      "time": 1789727342.003598,
+      "rss_bytes": 11029512192
+    },
+    {
+      "time": 1789727343.012575,
+      "rss_bytes": 11029512192
+    },
+    {
+      "time": 1789727344.019491,
+      "rss_bytes": 11029512192
+    },
+    {
+      "time": 1789727345.028642,
+      "rss_bytes": 11029512192
+    },
+    {
+      "time": 1789727346.048587,
+      "rss_bytes": 11029512192
+    },
+    {
+      "time": 1789727347.06741,
+      "rss_bytes": 11029512192
+    },
+    {
+      "time": 1789727348.072767,
+      "rss_bytes": 11029528576
+    },
+    {
+      "time": 1789727349.082954,
+      "rss_bytes": 11029594112
+    },
+    {
+      "time": 1789727350.092412,
+      "rss_bytes": 11029594112
+    },
+    {
+      "time": 1789727351.103383,
+      "rss_bytes": 11029594112
+    },
+    {
+      "time": 1789727352.112659,
+      "rss_bytes": 11029594112
+    },
+    {
+      "time": 1789727353.121872,
+      "rss_bytes": 11029594112
+    },
+    {
+      "time": 1789727354.13106,
+      "rss_bytes": 11029594112
+    },
+    {
+      "time": 1789727355.140447,
+      "rss_bytes": 11029594112
+    },
+    {
+      "time": 1789727356.1491919,
+      "rss_bytes": 11029594112
+    },
+    {
+      "time": 1789727357.159287,
+      "rss_bytes": 11029594112
+    },
+    {
+      "time": 1789727358.169549,
+      "rss_bytes": 11029594112
+    },
+    {
+      "time": 1789727359.1792881,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727360.188842,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727361.1989539,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727362.2085838,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727363.218695,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727364.2263029,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727365.235308,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727366.244392,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727367.2547252,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727368.2645729,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727369.274335,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727370.284503,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727371.2902029,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727372.299351,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727373.3090281,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727374.3260212,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727375.342098,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727376.3574028,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727377.387734,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727378.398001,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727379.4080021,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727380.417543,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727381.423424,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727382.43243,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727383.441062,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727384.451464,
+      "rss_bytes": 11029610496
+    }
+  ],
+  "c2": {
+    "requests": [
+      {
+        "content": "```python\nimport random\nimport sys\n\ndef merge_sorted(left, right):\n    out = []\n    while left and right:\n        out.append(left.pop(0) if left[0] <= right[0] else right.pop(0))\n    return out + left + right\n\ndef generate_test_cases(n_cases=1000):\n    cases = []\n    for i in range(n_cases):\n        seed = i * 7 + 13\n        rng = random.Random(seed)\n        size = rng.randint(0, 50)\n        left = [rng.randint(0, 1000) for _ in range(size // 2)]\n        right = [rng.randint(0, 1000) for _ in range(size - size // 2)]\n        left.sort()\n        right.sort()\n        expected = sorted(left + right)\n        cases.append((left, right, expected))\n    return cases\n\ndef run_tests():\n    cases = generate_test_cases(1000)\n    for idx, (left, right, expected) in enumerate(cases):\n        l_copy = left[:]\n        r_copy = right[:]",
+        "reasoning": "",
+        "tool_calls": [],
+        "finish_reason": "length",
+        "usage": {
+          "completion_tokens": 256,
+          "prompt_tokens": 1074,
+          "total_tokens": 1330,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "ttft_s": 16.401465958042536,
+        "total_s": 52.72356516600121,
+        "decode_tok_s": 7.020519341132299
+      },
+      {
+        "content": "```python\nimport itertools\nimport random\nimport sys\n\ndef merge_sorted(left, right):\n    out = []\n    while left and right:\n        out.append(left.pop(0) if left[0] <= right[0] else right.pop(0))\n    return out + left + right\n\ndef _expected_merge(left, right):\n    return sorted(left + right)\n\ndef _make_case(name, left, right):\n    return {\n        \"name\": name,\n        \"left\": list(left),\n        \"right\": list(right),\n        \"expected\": _expected_merge(left, right),\n    }\n\ndef _generate_cases():\n    cases = []\n\n    # Deterministic small cases\n    cases.append(_make_case(\"empty_empty\", [], []))\n    cases.append(_make_case(\"empty_left\", [], [1, 2, 3]))\n    cases.append(_make_case(\"empty_right\", [1, 2, 3], []))\n    cases.append(_make_case(\"single_left\", [5], [1, 2, 3]))\n    cases.append(_make_case(\"single_right\", [1, 2, 3], [5]))\n",
+        "reasoning": "",
+        "tool_calls": [],
+        "finish_reason": "length",
+        "usage": {
+          "completion_tokens": 256,
+          "prompt_tokens": 1074,
+          "total_tokens": 1330,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "ttft_s": 16.400874875020236,
+        "total_s": 52.72286862501642,
+        "decode_tok_s": 7.020539724640716
+      }
+    ],
+    "wall_s": 52.73154849995626
+  }
+}

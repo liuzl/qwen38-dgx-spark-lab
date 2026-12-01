@@ -4,6 +4,10 @@ This track qualifies Qwen3.8-27B on an Apple M3 Max with 64 GB unified memory.
 It complements the DGX Spark reference stack; it does not reuse CUDA images,
 NVFP4 kernels, FP8 KV cache, or vLLM patches.
 
+The [Bonsai 2 comparison conclusion (2026-09-18, Chinese)](bonsai2-mac-conclusion-2026-09-18.md)
+records the smaller-memory PQ2_0 candidate, its speed relative to Q4 + MTP,
+task checks, and the limits of the comparison.
+
 ## Qualified candidate
 
 The measured candidate used:

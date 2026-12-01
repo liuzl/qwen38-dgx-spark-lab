@@ -1,0 +1,117 @@
+{
+  "date": "2026-09-18",
+  "hardware": {
+    "chip": "Apple M3 Max",
+    "model": "Mac15,8",
+    "unified_memory_bytes": 68719476736
+  },
+  "comparison": "whole-stack, sequential; not an isolated quantization ablation",
+  "q4": {
+    "repository": "Jundot/Qwen3.8-27B-oQ4e-mtp",
+    "revision": "04dc5509edd8670fc78cc8c2f74bf9b77b1f2acc",
+    "runtime": {
+      "omlx": "0.6.3rc3",
+      "mlx": "0.32.0",
+      "mlx_lm": "0.31.3"
+    },
+    "mtp": true,
+    "weights": [
+      {
+        "file": "model-00001-of-00004.safetensors",
+        "size": 5016415582,
+        "sha256": "12d98dd2b44baf3745134095e3f7c103e136c36ab34ab4a944a2e6edfa0d1a45"
+      },
+      {
+        "file": "model-00002-of-00004.safetensors",
+        "size": 5017583687,
+        "sha256": "51ff1e62717b7a731cc584b149fe6e1fe645921dd6e4a3702dade338eccc0cbd"
+      },
+      {
+        "file": "model-00003-of-00004.safetensors",
+        "size": 5001653251,
+        "sha256": "d3555aff4d37c9b4d76ad42a654a62ef3054cded714922d011968b410fa9359f"
+      },
+      {
+        "file": "model-00004-of-00004.safetensors",
+        "size": 1936029038,
+        "sha256": "a253a34b222e911ff08ed7defa74349fcb3b5614373ae359ce588703356895cb"
+      }
+    ]
+  },
+  "bonsai": {
+    "repository": "prism-ml/Ternary-Bonsai-2-27B-gguf",
+    "weights": {
+      "revision": "6ed5e12bf84b7a63069882c91dd9e9218647d17b",
+      "file": "Ternary-Bonsai-2-27B-PQ2_0.gguf",
+      "bytes": 7206168928,
+      "sha256": "3907dc1658db1f78a9826bf8d5bcb8dc65db0d466388937af57f2294fae62ec1"
+    },
+    "runtime": "prism-b10685-7dffb15",
+    "runtime_archive_sha256": "7fffa7a40c74f3e9bd78f3f2f9f12f9befb7b13af45d5a69c239cf3fd37b9045",
+    "backend": "Metal",
+    "speculative": false,
+    "gguf_tensor_count": 851,
+    "main_blocks": 64,
+    "mtp_nextn_draft_tensor_names_found": []
+  },
+  "memory": {
+    "q4": {
+      "resident_size": 4646027264,
+      "phys_footprint": 27101639952,
+      "lifetime_max_phys_footprint": 27103163664,
+      "sample_interval_seconds": 5
+    },
+    "bonsai": {
+      "resident_size": 11031003136,
+      "phys_footprint": 4065468912,
+      "lifetime_max_phys_footprint": 4107837936,
+      "sample_interval_seconds": 5,
+      "vmmap_end_snapshot": {
+        "file_mapped_resident_approx_GiB": 6.6,
+        "total_resident_approx_GiB": 10.7,
+        "physical_footprint_approx_GiB": 3.6
+      }
+    },
+    "interpretation": "Bonsai working set approximately 10-11 GiB, an estimate. Do not compute exact savings by dividing footprint or RSS alone."
+  },
+  "quality_review": {
+    "strict_pass": {
+      "q4": 7,
+      "bonsai": 7
+    },
+    "semantic_review": {
+      "q4": 8,
+      "bonsai": 8
+    },
+    "notes": [
+      "Arithmetic expected subtotal=105,total=98. Q4 returned 111/104; Bonsai returned 102/95.",
+      "JSON extraction: Q4 returned correct [5,9] in a markdown fence; Bonsai returned correct ids wrapped as [{id:5},{id:9}]. Strict machine-output oracle rejects both; semantic reviewer accepts both.",
+      "Original extraction prompt requested ids but did not explicitly specify array element type, so Bonsai wrapping is an oracle schema mismatch, not an unambiguous reasoning failure.",
+      "Code checks are synthetic function assertions, not real repository repair or SWE-bench.",
+      "Tool loops validate native tool name/argument parsing and result consumption for required and auto modes; they do not assess broad agent planning."
+    ]
+  },
+  "limitations": [
+    "Non-thinking synthetic tasks; no general capability retention estimate.",
+    "Different runtimes and speculative settings.",
+    "Background applications remained active; no controlled thermal state or complete interleaved order.",
+    "Bonsai initial 1K phase overlapped a vmmap diagnostic; supplemental three-repeat 1K measurement preserved separately.",
+    "Q4 post-Bonsai recheck service was started, but no recheck requests ran before user stopped expansion.",
+    "macOS physical footprint excludes much of Bonsai mmap file-backed weight memory; RSS undercounts Q4 Metal memory.",
+    "No Bonsai MLX, image, 262K, or speculative decoding test."
+  ],
+  "cleanup": {
+    "test_ports": [
+      18181,
+      18182
+    ],
+    "no_listeners_verified": true,
+    "existing_services_stopped": false
+  },
+  "protocol_sha256": {
+    "scripts/benchmark-bonsai-mac.py": "bc9ff97a9b9dcef7e610384b8b51109008b43cf2f9e95af486c234eff7f325a3",
+    "scripts/benchmark-openai.py": "ddd134a2c1ad75d3ff7f335ac83fb78df2c81cbb45fe86a90a14a3ba46b5f821",
+    "scripts/sample-mac-process-memory.py": "057c2f5ed1ad78a71eb1dc6dbbd43d685fa54956ca8118d8857a7ea206b1da5a",
+    "benchmarks/corpora/bonsai-mac-tasks.json": "f7c6132cb8828e139612fa803415c173e63ca751813f1dc8c450f9b05dcebceb"
+  }
+}

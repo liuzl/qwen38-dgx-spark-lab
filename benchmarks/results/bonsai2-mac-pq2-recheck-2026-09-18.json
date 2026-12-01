@@ -1,0 +1,352 @@
+{
+  "label": "bonsai2-pq2-metal-recheck",
+  "phase": "speed",
+  "contract": {
+    "temperature": 0,
+    "thinking": false,
+    "prefix_cache": false,
+    "quality_max_tokens": 1536,
+    "speed_max_tokens": 256,
+    "speed_repetitions": 3,
+    "note": "whole-stack comparison, synthetic smoke tests, not a benchmark-suite estimate"
+  },
+  "tasks": [],
+  "speed": [
+    {
+      "name": "1k",
+      "repeat": 0,
+      "content": "```python\nimport itertools\nimport random\nimport sys\n\ndef merge_sorted(left, right):\n    out = []\n    while left and right:\n        out.append(left.pop(0) if left[0] <= right[0] else right.pop(0))\n    return out + left + right\n\ndef _make_case(name, left, right):\n    return {\n        \"name\": name,\n        \"left\": left,\n        \"right\": right,\n        \"expected\": merge_sorted(list(left), list(right)),\n    }\n\ndef _expected_merge(left, right):\n    return sorted(list(left) + list(right))\n\ndef _assert_merge(left, right):\n    got = merge_sorted(list(left), list(right))\n    exp = _expected_merge(left, right)\n    if got != exp:\n        raise AssertionError(f\"merge mismatch: left={left} right={right} got={got} exp={exp}\")\n\ndef _emit_cases():\n    cases = []\n    cases.append(_make_case(\"empty_empty\", [], []))\n    cases.append(_make_case(\"empty_left\", [], [1, 2, 3]))\n    cases.append(_make_case(\"empty_right",
+      "reasoning": "",
+      "tool_calls": [],
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 256,
+        "prompt_tokens": 1077,
+        "total_tokens": 1333,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ttft_s": 7.51414066599682,
+      "total_s": 21.824193832988385,
+      "decode_tok_s": 17.81964029233647,
+      "valid": true
+    },
+    {
+      "name": "1k",
+      "repeat": 1,
+      "content": "```python\nimport itertools\nimport random\nimport sys\n\ndef merge_sorted(left, right):\n    out = []\n    while left and right:\n        out.append(left.pop(0) if left[0] <= right[0] else right.pop(0))\n    return out + left + right\n\ndef _make_case(name, left, right):\n    return {\n        \"name\": name,\n        \"left\": left,\n        \"right\": right,\n        \"expected\": merge_sorted(list(left), list(right)),\n    }\n\ndef _expected_merge(left, right):\n    return sorted(list(left) + list(right))\n\ndef _assert_merge(left, right):\n    got = merge_sorted(list(left), list(right))\n    exp = _expected_merge(left, right)\n    if got != exp:\n        raise AssertionError(f\"merge mismatch: left={left} right={right} got={got} exp={exp}\")\n\ndef _build_cases():\n    cases = []\n    cases.append(_make_case(\"empty_empty\", [], []))\n    cases.append(_make_case(\"empty_left\", [], [1, 2, 3]))\n    cases.append(_make_case(\"empty_right",
+      "reasoning": "",
+      "tool_calls": [],
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 256,
+        "prompt_tokens": 1077,
+        "total_tokens": 1333,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ttft_s": 7.204436791012995,
+      "total_s": 21.37681479100138,
+      "decode_tok_s": 17.99274617147588,
+      "valid": true
+    },
+    {
+      "name": "1k",
+      "repeat": 2,
+      "content": "```python\nimport itertools\nimport random\nimport sys\n\ndef merge_sorted(left, right):\n    out = []\n    while left and right:\n        out.append(left.pop(0) if left[0] <= right[0] else right.pop(0))\n    return out + left + right\n\ndef _make_case(name, left, right):\n    return {\n        \"name\": name,\n        \"left\": left,\n        \"right\": right,\n        \"expected\": merge_sorted(list(left), list(right)),\n    }\n\ndef _expected_merge(left, right):\n    return sorted(list(left) + list(right))\n\ndef _assert_merge(left, right):\n    got = merge_sorted(list(left), list(right))\n    exp = _expected_merge(left, right)\n    if got != exp:\n        raise AssertionError(f\"merge mismatch: {left} {right} -> {got} != {exp}\")\n\ndef _build_cases():\n    cases = []\n    cases.append(_make_case(\"empty_empty\", [], []))\n    cases.append(_make_case(\"empty_left\", [], [1, 2, 3]))\n    cases.append(_make_case(\"empty_right\", [",
+      "reasoning": "",
+      "tool_calls": [],
+      "finish_reason": "length",
+      "usage": {
+        "completion_tokens": 256,
+        "prompt_tokens": 1077,
+        "total_tokens": 1333,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ttft_s": 6.995508958003484,
+      "total_s": 20.321704250003677,
+      "decode_tok_s": 19.135244112254476,
+      "valid": true
+    }
+  ],
+  "warmup": {
+    "content": "OK",
+    "reasoning": "",
+    "tool_calls": [],
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 2,
+      "prompt_tokens": 16,
+      "total_tokens": 18,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "ttft_s": 0.49748495902167633,
+    "total_s": 0.55746583401924,
+    "decode_tok_s": 16.671980861243163
+  },
+  "rss_peak_bytes": 11029610496,
+  "rss_samples": [
+    {
+      "time": 1789727406.032437,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727407.039819,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727408.044234,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727409.0530849,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727410.0619571,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727411.066319,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727412.0752032,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727413.084707,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727414.093822,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727415.104892,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727416.1108742,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727417.122625,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727418.134937,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727419.144212,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727420.163559,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727421.1762471,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727422.1879811,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727423.198566,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727424.207566,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727425.218511,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727426.22991,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727427.2406,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727428.2521238,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727429.26992,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727430.2792902,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727431.2884521,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727432.29744,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727433.3064609,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727434.3147159,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727435.331876,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727436.3468878,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727437.358334,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727438.3699331,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727439.3828092,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727440.400683,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727441.412699,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727442.4248,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727443.447021,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727444.463218,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727445.47246,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727446.48249,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727447.49332,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727448.504535,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727449.5150158,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727450.529618,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727451.543948,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727452.55699,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727453.567683,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727454.584008,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727455.605516,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727456.623126,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727457.634206,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727458.6457431,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727459.6545138,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727460.66574,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727461.677233,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727462.69106,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727463.700848,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727464.711989,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727465.723066,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727466.737487,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727467.7464042,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727468.758836,
+      "rss_bytes": 11029610496
+    },
+    {
+      "time": 1789727469.7699142,
+      "rss_bytes": 11029610496
+    }
+  ]
+}
