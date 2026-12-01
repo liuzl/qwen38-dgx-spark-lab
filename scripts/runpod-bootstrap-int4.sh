@@ -40,6 +40,12 @@ W=/workspace
 mkdir -p $W/run $W/models $W/cache/flashinfer
 exec > >(tee -a $W/bootstrap.log) 2>&1
 ts() { echo "[$(date -u +%FT%TZ)] $*" | tee -a $W/timeline.log; }
+stop() {
+  ts "stopped: $*"
+  [[ -n ${VLLM_PID:-} ]] && kill "$VLLM_PID" 2>/dev/null || true
+  [[ -n ${TUNNEL_PID:-} ]] && kill "$TUNNEL_PID" 2>/dev/null || true
+  exit 1
+}
 ts bootstrap-start
 
 # sshd in the background so weights start downloading immediately.
@@ -105,7 +111,7 @@ PY
   cc_fetch=$!
 fi
 
-python3 - <<'PY'
+python3 - <<'PY' || stop weights-download-failed
 from huggingface_hub import snapshot_download
 for repo, rev, d in [("RedHatAI/Qwen3.8-27B-INT4", "91bd022d5b49442a868bc35008f6c21e1860edfa", "RedHatAI-Qwen3.8-27B-INT4")]:
     snapshot_download(repo, revision=rev, local_dir=f"/workspace/models/{d}", max_workers=16)
@@ -115,7 +121,7 @@ ts weights-ready
 
 if [[ -n "${ARTIFACT_TOKEN:-}" ]]; then
   fetch_adapter() {  # fetch_adapter <url> <tar sha256> <weights sha256> <dir under models/>
-  ARTIFACT_URL=$1 ADAPTER_TAR_SHA256=$2 ADAPTER_SHA256=$3 ADAPTER_DIR=$4 python3 - <<'PY' || { ts adapter-failed; sleep infinity; }
+  ARTIFACT_URL=$1 ADAPTER_TAR_SHA256=$2 ADAPTER_SHA256=$3 ADAPTER_DIR=$4 python3 - <<'PY' || stop adapter-failed
 import hashlib, os, tarfile, urllib.request
 req = urllib.request.Request(os.environ["ARTIFACT_URL"], headers={"Authorization": "Bearer " + os.environ["ARTIFACT_TOKEN"], "User-Agent": "tokenflow-bootstrap/1"})
 data = urllib.request.urlopen(req, timeout=300).read()
@@ -142,18 +148,31 @@ nohup vllm serve "${serve_args[@]}" --fingerprint-mode custom --fingerprint-valu
   > $W/run/vllm.log 2>&1 &
 VLLM_PID=$!
 ts vllm-started
+deadline=$((SECONDS + 1800))
 until python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:18102/health', timeout=3)" 2>/dev/null; do
-  kill -0 $VLLM_PID 2>/dev/null || { ts vllm-exited; sleep infinity; }
+  kill -0 $VLLM_PID 2>/dev/null || stop vllm-exited
+  (( SECONDS < deadline )) || stop vllm-not-healthy-in-30-minutes
   sleep 5
 done
 ts vllm-healthy
 
+TUNNEL_PID=""
 if [[ -n "${TUNNEL_TOKEN:-}" ]]; then
-  python3 -c "import sys, urllib.request; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])" "$CLOUDFLARED_URL" $W/run/cloudflared
-  echo "${CLOUDFLARED_SHA256}  $W/run/cloudflared" | sha256sum -c - || { ts cloudflared-hash-mismatch; sleep infinity; }
+  python3 - "$CLOUDFLARED_URL" "$W/run/cloudflared" <<'PY' || stop cloudflared-download-failed
+import shutil, sys, urllib.request
+with urllib.request.urlopen(sys.argv[1], timeout=120) as r, open(sys.argv[2], "wb") as f:
+    shutil.copyfileobj(r, f)
+PY
+  echo "${CLOUDFLARED_SHA256}  $W/run/cloudflared" | sha256sum -c - || stop cloudflared-hash-mismatch
   chmod 700 $W/run/cloudflared
   ( umask 077; printf '%s' "$TUNNEL_TOKEN" > $W/run/tunnel-token )
   nohup $W/run/cloudflared tunnel --no-autoupdate --metrics 127.0.0.1:20241 run --token-file $W/run/tunnel-token > $W/run/cloudflared.log 2>&1 &
+  TUNNEL_PID=$!
   ts tunnel-started
 fi
-sleep infinity
+if [[ -n "$TUNNEL_PID" ]]; then
+  wait -n "$VLLM_PID" "$TUNNEL_PID"
+else
+  wait "$VLLM_PID"
+fi
+stop service-exited
