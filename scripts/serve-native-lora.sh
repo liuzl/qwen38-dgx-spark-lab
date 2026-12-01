@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Speculative decoding: dflash (external DFlash2 draft in DRAFT_DIR, needs the
-# patched image), mtp (the checkpoint's own MTP head, stock image) or none.
-speculative_method="${SPECULATIVE_METHOD:-dflash}"
+# Speculative decoding: mtp (default; the checkpoint's own MTP head, stock image),
+# dflash (deprecated external DFlash2 draft in DRAFT_DIR, needs the patched image), or none.
+speculative_method="${SPECULATIVE_METHOD:-mtp}"
 num_speculative_tokens="${NUM_SPECULATIVE_TOKENS:-7}"
 case "$speculative_method" in
   dflash) required=(MODEL_DIR DRAFT_DIR ADAPTER_DIR CACHE_DIR) ;;
@@ -21,7 +21,9 @@ for name in "${required[@]}"; do
   fi
 done
 
-image="${IMAGE:-qwen38-vllm-dflash2:lab}"
+default_image="vllm/vllm-openai:v0.29.0"
+[[ "$speculative_method" == "dflash" ]] && default_image="qwen38-vllm-dflash2:lab"
+image="${IMAGE:-$default_image}"
 container="${CONTAINER:-qwen38-vllm-native-lora}"
 port="${PORT:-18102}"
 max_model_len="${MAX_MODEL_LEN:-131072}"

@@ -24,6 +24,12 @@ W=/workspace
 mkdir -p $W/run $W/models $W/cache/flashinfer
 exec > >(tee -a $W/bootstrap.log) 2>&1
 ts() { echo "[$(date -u +%FT%TZ)] $*" | tee -a $W/timeline.log; }
+stop() {
+  ts "stopped: $*"
+  [[ -n ${VLLM_PID:-} ]] && kill "$VLLM_PID" 2>/dev/null || true
+  [[ -n ${TUNNEL_PID:-} ]] && kill "$TUNNEL_PID" 2>/dev/null || true
+  exit 1
+}
 ts bootstrap-start
 
 # sshd in the background so weights start downloading immediately.
@@ -35,7 +41,60 @@ ts bootstrap-start
   /usr/sbin/sshd && ts sshd-up
 ) &
 
-python3 - <<'PY'
+# The serve arguments, decided by the env alone, so the compile cache key is known before anything downloads.
+lora_args=()
+if [[ -n "${ARTIFACT_TOKEN:-}" ]]; then
+  lora_args=(--enable-lora --max-loras 1 --max-lora-rank 1 --lora-dtype bfloat16
+             --lora-modules qwen3.8-27b-uncensored=$W/models/adapter)
+  [[ -n "${CUTE_ARTIFACT_URL:-}" ]] && lora_args=(--enable-lora --max-loras 2 --max-lora-rank 32 --lora-dtype bfloat16
+             --lora-modules qwen3.8-27b-uncensored=$W/models/adapter qwen3.8-27b-cute=$W/models/adapter-cute)
+fi
+serve_args=($W/models/RadixArk-Qwen3.8-27B-NVFP4 --served-model-name qwen3.8-27b --host 127.0.0.1 --port 18102
+  --max-model-len 131072 --gpu-memory-utilization 0.95 --kv-cache-memory-bytes ${KV_BYTES:-12884901888}
+  --max-num-seqs 10 --max-num-batched-tokens 16384 --enable-prefix-caching --enable-chunked-prefill
+  --limit-mm-per-prompt '{"image":16,"video":0}' --mm-processor-kwargs '{"max_pixels":1048576}' --mm-processor-cache-gb 0
+  --allowed-media-domains media.invalid
+  --kv-cache-dtype fp8_e4m3 --no-enable-flashinfer-autotune --trust-remote-code --reasoning-parser qwen3
+  --tool-call-parser qwen3_xml --enable-auto-tool-choice --default-chat-template-kwargs '{"enable_thinking":false}'
+  --enable-prompt-tokens-details --enable-force-include-usage
+  --speculative-config '{"method":"mtp","num_speculative_tokens":7}'
+  "${lora_args[@]}")
+export VLLM_MARLIN_USE_ATOMIC_ADD=1 VLLM_PREFIX_CACHE_RETENTION_INTERVAL=1648 VLLM_CACHE_ROOT=$W/cache/mtp-k7
+export TRITON_CACHE_DIR=$W/cache/triton
+mkdir -p $TRITON_CACHE_DIR
+CC_KEY=$(printf '%s\n' "$(python3 -c 'import importlib.metadata as m; print(m.version("vllm"), m.version("torch"))')" \
+  "$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader | head -1)" "${serve_args[@]}" | sha256sum | cut -c1-16)
+echo "$CC_KEY" > $W/cache/compile-cache-key
+ts "compile-cache-key $CC_KEY"
+cc_fetch=""
+if [[ -n "${COMPILE_CACHE_BASE:-}" && -n "${ARTIFACT_TOKEN:-}" && ! -d $VLLM_CACHE_ROOT/torch_compile_cache ]]; then
+  ( CC_URL="$COMPILE_CACHE_BASE/$CC_KEY.tar.gz" python3 - <<'PY' && ts compile-cache-seeded || ts compile-cache-miss
+import hashlib, os, tarfile, urllib.error, urllib.request
+h = {"Authorization": "Bearer " + os.environ["ARTIFACT_TOKEN"], "User-Agent": "tokenflow-bootstrap/1"}
+url = os.environ["CC_URL"]
+try:
+    want = urllib.request.urlopen(urllib.request.Request(url + ".sha256", headers=h), timeout=30).read().decode().split()[0]
+except urllib.error.HTTPError as e:
+    raise SystemExit(f"no compile cache published for this setup ({e.code})")
+digest, path = hashlib.sha256(), "/workspace/compile-cache.tar.gz"
+with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=600) as r, open(path, "wb") as f:
+    for block in iter(lambda: r.read(1 << 20), b""):
+        digest.update(block)
+        f.write(block)
+if digest.hexdigest() != want:
+    os.remove(path)
+    raise SystemExit("compile cache hash mismatch")
+os.makedirs(os.environ["VLLM_CACHE_ROOT"], exist_ok=True)
+with tarfile.open(path) as t:
+    t.extractall(os.environ["VLLM_CACHE_ROOT"], filter="data")
+os.remove(path)
+print("compile cache ready", want[:12], flush=True)
+PY
+  ) &
+  cc_fetch=$!
+fi
+
+python3 - <<'PY' || stop weights-download-failed
 from huggingface_hub import snapshot_download
 for repo, rev, d in [("RadixArk/Qwen3.8-27B-NVFP4", "319f741cce68d7914884900c138a1fbb70a42f30", "RadixArk-Qwen3.8-27B-NVFP4")]:
     snapshot_download(repo, revision=rev, local_dir=f"/workspace/models/{d}", max_workers=16)
@@ -43,9 +102,9 @@ for repo, rev, d in [("RadixArk/Qwen3.8-27B-NVFP4", "319f741cce68d7914884900c138
 PY
 ts weights-ready
 
-lora_args=()
 if [[ -n "${ARTIFACT_TOKEN:-}" ]]; then
-  python3 - <<'PY' || { ts adapter-failed; sleep infinity; }
+  fetch_adapter() {  # fetch_adapter <url> <tar sha256> <weights sha256> <dir under models/>
+  ARTIFACT_URL=$1 ADAPTER_TAR_SHA256=$2 ADAPTER_SHA256=$3 ADAPTER_DIR=$4 python3 - <<'PY' || stop adapter-failed
 import hashlib, os, tarfile, urllib.request
 req = urllib.request.Request(os.environ["ARTIFACT_URL"], headers={"Authorization": "Bearer " + os.environ["ARTIFACT_TOKEN"], "User-Agent": "tokenflow-bootstrap/1"})
 data = urllib.request.urlopen(req, timeout=300).read()
@@ -53,41 +112,50 @@ assert hashlib.sha256(data).hexdigest() == os.environ["ADAPTER_TAR_SHA256"], "ad
 open("/workspace/adapter.tar", "wb").write(data)
 with tarfile.open("/workspace/adapter.tar") as t:
     t.extractall("/workspace/models", filter="data")
-got = hashlib.sha256(open("/workspace/models/adapter/adapter_model.safetensors", "rb").read()).hexdigest()
+got = hashlib.sha256(open(f"/workspace/models/{os.environ['ADAPTER_DIR']}/adapter_model.safetensors", "rb").read()).hexdigest()
 assert got == os.environ["ADAPTER_SHA256"], "adapter weights hash mismatch"
 os.remove("/workspace/adapter.tar")
-print("adapter ready", got[:12], flush=True)
+print("adapter ready", os.environ["ADAPTER_DIR"], got[:12], flush=True)
 PY
-  lora_args=(--enable-lora --max-loras 1 --max-lora-rank 1 --lora-dtype bfloat16
-             --lora-modules qwen3.8-27b-uncensored=$W/models/adapter)
+  }
+  fetch_adapter "$ARTIFACT_URL" "$ADAPTER_TAR_SHA256" "$ADAPTER_SHA256" adapter
+  if [[ -n "${CUTE_ARTIFACT_URL:-}" ]]; then
+    fetch_adapter "$CUTE_ARTIFACT_URL" "$CUTE_ADAPTER_TAR_SHA256" "$CUTE_ADAPTER_SHA256" adapter-cute
+  fi
   ts adapter-ready
 fi
 
 ln -sfn $W/cache/flashinfer /root/.cache/flashinfer
-export VLLM_MARLIN_USE_ATOMIC_ADD=1 VLLM_PREFIX_CACHE_RETENTION_INTERVAL=1648 VLLM_CACHE_ROOT=$W/cache/mtp-k7
-nohup vllm serve $W/models/RadixArk-Qwen3.8-27B-NVFP4 --served-model-name qwen3.8-27b --host 127.0.0.1 --port 18102 \
-  --max-model-len 131072 --gpu-memory-utilization 0.95 --kv-cache-memory-bytes ${KV_BYTES:-12884901888} \
-  --max-num-seqs 10 --max-num-batched-tokens 16384 --enable-prefix-caching --enable-chunked-prefill \
-  --kv-cache-dtype fp8_e4m3 --no-enable-flashinfer-autotune --trust-remote-code --reasoning-parser qwen3 \
-  --tool-call-parser qwen3_xml --enable-auto-tool-choice --default-chat-template-kwargs '{"enable_thinking":false}' \
-  --enable-prompt-tokens-details --fingerprint-mode custom --fingerprint-value "${FINGERPRINT_VALUE}" \
-  --speculative-config '{"method":"mtp","num_speculative_tokens":7}' \
-  "${lora_args[@]}" \
+[[ -n "$cc_fetch" ]] && wait "$cc_fetch"
+nohup vllm serve "${serve_args[@]}" --fingerprint-mode custom --fingerprint-value "${FINGERPRINT_VALUE}" \
   > $W/run/vllm.log 2>&1 &
 VLLM_PID=$!
 ts vllm-started
+deadline=$((SECONDS + 1800))
 until python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:18102/health', timeout=3)" 2>/dev/null; do
-  kill -0 $VLLM_PID 2>/dev/null || { ts vllm-exited; sleep infinity; }
+  kill -0 $VLLM_PID 2>/dev/null || stop vllm-exited
+  (( SECONDS < deadline )) || stop vllm-not-healthy-in-30-minutes
   sleep 5
 done
 ts vllm-healthy
 
+TUNNEL_PID=""
 if [[ -n "${TUNNEL_TOKEN:-}" ]]; then
-  python3 -c "import sys, urllib.request; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])" "$CLOUDFLARED_URL" $W/run/cloudflared
-  echo "${CLOUDFLARED_SHA256}  $W/run/cloudflared" | sha256sum -c - || { ts cloudflared-hash-mismatch; sleep infinity; }
+  python3 - "$CLOUDFLARED_URL" "$W/run/cloudflared" <<'PY' || stop cloudflared-download-failed
+import shutil, sys, urllib.request
+with urllib.request.urlopen(sys.argv[1], timeout=120) as r, open(sys.argv[2], "wb") as f:
+    shutil.copyfileobj(r, f)
+PY
+  echo "${CLOUDFLARED_SHA256}  $W/run/cloudflared" | sha256sum -c - || stop cloudflared-hash-mismatch
   chmod 700 $W/run/cloudflared
   ( umask 077; printf '%s' "$TUNNEL_TOKEN" > $W/run/tunnel-token )
   nohup $W/run/cloudflared tunnel --no-autoupdate --metrics 127.0.0.1:20241 run --token-file $W/run/tunnel-token > $W/run/cloudflared.log 2>&1 &
+  TUNNEL_PID=$!
   ts tunnel-started
 fi
-sleep infinity
+if [[ -n "$TUNNEL_PID" ]]; then
+  wait -n "$VLLM_PID" "$TUNNEL_PID"
+else
+  wait "$VLLM_PID"
+fi
+stop service-exited
