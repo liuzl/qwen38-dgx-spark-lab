@@ -1,0 +1,311 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "tool_forced_weather",
+      "category": "tool_calling",
+      "description": "Forced function call with exact tool name and argument extraction.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Check the current weather in Singapore in celsius."
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "description": "Lookup current weather for a city.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "city": { "type": "string" },
+                "unit": { "type": "string", "enum": ["celsius", "fahrenheit"] }
+              },
+              "required": ["city", "unit"]
+            }
+          }
+        }
+      ],
+      "tool_choice": {
+        "type": "function",
+        "function": { "name": "get_weather" }
+      },
+      "max_tokens": 128,
+      "temperature": 0.0,
+      "check": {
+        "type": "tool_call",
+        "name": "get_weather",
+        "required_args": ["city", "unit"],
+        "arg_contains": {
+          "city": "singapore",
+          "unit": "celsius"
+        }
+      }
+    },
+    {
+      "id": "tool_json_extraction",
+      "category": "tool_calling",
+      "description": "Strict JSON-only extraction with nested fields and types.",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Return ONLY a valid JSON object with no markdown fences or extra text."
+        },
+        {
+          "role": "user",
+          "content": "Extract host, port (integer), and tls (boolean) from: 'Connect to spark.internal on port 18102 with TLS enabled.'"
+        }
+      ],
+      "max_tokens": 128,
+      "temperature": 0.0,
+      "check": {
+        "type": "json_equals",
+        "expected": {
+          "host": "spark.internal",
+          "port": 18102,
+          "tls": true
+        }
+      }
+    },
+    {
+      "id": "coding_merge_intervals",
+      "category": "coding",
+      "description": "Write a Python function merging overlapping intervals and pass unit tests.",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Output ONLY valid Python code with no markdown fences and no explanation."
+        },
+        {
+          "role": "user",
+          "content": "Write a Python function `merge_intervals(intervals: list[list[int]]) -> list[list[int]]` that merges all overlapping or touching closed intervals (e.g. [1,3] and [3,5] merge to [1,5]) and returns them sorted by start."
+        }
+      ],
+      "max_tokens": 512,
+      "temperature": 0.0,
+      "check": {
+        "type": "python_exec",
+        "entry": "merge_intervals",
+        "tests": [
+          { "args": [[[1, 3], [2, 6], [8, 10], [15, 18]]], "expected": [[1, 6], [8, 10], [15, 18]] },
+          { "args": [[[1, 3], [3, 5]]], "expected": [[1, 5]] },
+          { "args": [[[5, 7], [1, 2], [2, 4]]], "expected": [[1, 4], [5, 7]] },
+          { "args": [[]], "expected": [] }
+        ]
+      }
+    },
+    {
+      "id": "coding_lru_bugfix",
+      "category": "coding",
+      "description": "Fix a subtle Python bug in a sliding-window rate limiter.",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Output ONLY the fixed Python function `count_within_window(timestamps: list[int], window: int) -> list[int]` with no markdown fences."
+        },
+        {
+          "role": "user",
+          "content": "Given non-decreasing integer timestamps and a positive window size, return a list where result[i] is the number of timestamps in [timestamps[i] - window, timestamps[i]] inclusive (including index i itself). The buggy code below uses `<` instead of `<=` and forgets to advance `left` properly:\n\ndef count_within_window(timestamps, window):\n    res = []\n    left = 0\n    for right, ts in enumerate(timestamps):\n        if ts - timestamps[left] > window:\n            left += 1\n        res.append(right - left)\n    return res\n\nFix it."
+        }
+      ],
+      "max_tokens": 512,
+      "temperature": 0.0,
+      "check": {
+        "type": "python_exec",
+        "entry": "count_within_window",
+        "tests": [
+          { "args": [[1, 2, 3, 10, 11, 12], 2], "expected": [1, 2, 3, 1, 2, 3] },
+          { "args": [[1, 100, 101], 1], "expected": [1, 1, 2] },
+          { "args": [[5, 5, 5], 0], "expected": [1, 2, 3] },
+          { "args": [[], 5], "expected": [] }
+        ]
+      }
+    },
+    {
+      "id": "coding_sql_window",
+      "category": "coding",
+      "description": "Write a SQL query selecting the top-1 model per hardware by throughput.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Table `runs(hardware TEXT, model TEXT, tok_s REAL)`. Write a concise SQLite/PostgreSQL query returning the single highest `tok_s` model for each `hardware` using a window function (`ROW_NUMBER()`). Output only the SQL."
+        }
+      ],
+      "max_tokens": 256,
+      "temperature": 0.0,
+      "check": {
+        "type": "regex_all",
+        "patterns": [
+          "(?i)ROW_NUMBER\\s*\\(\\s*\\)",
+          "(?i)PARTITION\\s+BY\\s+(?:\\w+\\.)?hardware\\b",
+          "(?i)ORDER\\s+BY\\s+(?:\\w+\\.)?tok_s\\s+DESC\\b"
+        ]
+      }
+    },
+    {
+      "id": "reasoning_arithmetic_word",
+      "category": "reasoning",
+      "description": "Multi-step resource arithmetic with exact final number.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "A DGX Spark has 121 GiB usable unified memory. Model weights take 16.5 GiB, runtime overhead takes 4.5 GiB, and each 16K-context KV slot takes 2.5 GiB. What is the maximum whole number of concurrent 16K-context slots that fit? End your reply with `ANSWER: <number>`."
+        }
+      ],
+      "max_tokens": 256,
+      "temperature": 0.0,
+      "check": {
+        "type": "regex_all",
+        "patterns": ["ANSWER:\\s*40\\b"]
+      }
+    },
+    {
+      "id": "reasoning_logic_schedule",
+      "category": "reasoning",
+      "description": "Constraint-satisfaction ordering puzzle.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Four benchmarks A, B, C, D run one after another (positions 1 to 4). Rules: (1) A runs immediately before B. (2) C does not run first or last. (3) D runs after C. What is the exact order from 1 to 4? End your reply with `ORDER: X,Y,Z,W`."
+        }
+      ],
+      "max_tokens": 256,
+      "temperature": 0.0,
+      "check": {
+        "type": "regex_all",
+        "patterns": ["ORDER:\\s*A\\s*,\\s*B\\s*,\\s*C\\s*,\\s*D\\b"]
+      }
+    },
+    {
+      "id": "chinese_constraint_dialogue",
+      "category": "chinese",
+      "description": "Chinese instruction following with strict format and agency constraints.",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你扮演书店店员米拉。只用中文回复，总字数不超过60字。动作放在*星号*里，对话放在双引号里。不要替用户描述动作，不要编造未发生的事。"
+        },
+        {
+          "role": "user",
+          "content": "我刚才已经付过蓝色笔记本的钱了，现在只需要一个纸袋，另外请问几点打烊？"
+        }
+      ],
+      "max_tokens": 160,
+      "temperature": 0.0,
+      "check": {
+        "type": "chinese_format",
+        "max_chars": 90,
+        "require_italic": true,
+        "require_quote": true
+      }
+    },
+    {
+      "id": "chinese_tech_summary",
+      "category": "chinese",
+      "description": "Accurate Chinese explanation of NVFP4 vs BF16 KV cache trade-offs.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "用中文分 3 条简要说明在单卡推理中，将模型权重从 BF16 量化到 FP4/NVFP4 的主要收益和潜在风险，每条不超过 40 字。"
+        }
+      ],
+      "max_tokens": 256,
+      "temperature": 0.0,
+      "check": {
+        "type": "regex_all",
+        "patterns": [
+          "[\\u4e00-\\u9fff]{20,}",
+          "(显存|内存|带宽)",
+          "(精度|质量|量化)"
+        ]
+      }
+    },
+    {
+      "id": "chinese_faithful_translation",
+      "category": "chinese",
+      "description": "English-to-Chinese technical translation preserving exact numbers and terms.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "将下面这句话准确翻译成自然流畅的中文，保留所有数字和技术术语（TTFT、NVFP4、KV Cache）：\n\"Switching from BF16 to NVFP4 cut 16K-context TTFT by 46% while leaving 24 GiB free for KV Cache.\""
+        }
+      ],
+      "max_tokens": 160,
+      "temperature": 0.0,
+      "check": {
+        "type": "regex_all",
+        "patterns": [
+          "BF16",
+          "NVFP4",
+          "16K",
+          "TTFT",
+          "46%",
+          "24\\s*GiB",
+          "KV\\s*Cache"
+        ]
+      }
+    },
+    {
+      "id": "long_context_state_tracking",
+      "category": "long_context",
+      "description": "Multi-turn state tracking without losing an earlier override.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Config draft: port=8080, workers=4, quant=fp8, prefix_cache=true."
+        },
+        {
+          "role": "assistant",
+          "content": "Noted: port=8080, workers=4, quant=fp8, prefix_cache=true."
+        },
+        {
+          "role": "user",
+          "content": "Update: change port to 18102 and quant to nvfp4."
+        },
+        {
+          "role": "assistant",
+          "content": "Updated port to 18102 and quant to nvfp4."
+        },
+        {
+          "role": "user",
+          "content": "Actually revert quant to fp8, and set workers to 8. Now output the final config as a single JSON object with keys port, workers, quant, prefix_cache."
+        }
+      ],
+      "max_tokens": 128,
+      "temperature": 0.0,
+      "check": {
+        "type": "json_equals",
+        "expected": {
+          "port": 18102,
+          "workers": 8,
+          "quant": "fp8",
+          "prefix_cache": true
+        }
+      }
+    },
+    {
+      "id": "long_context_needle_4k",
+      "category": "long_context",
+      "description": "Exact needle retrieval embedded inside ~4K tokens of filler logs.",
+      "needle_filler": {
+        "repeats": 90,
+        "needle_position": 0.62,
+        "needle_text": "AUDIT-RECORD-7742: The canary verification code for cluster spark-gb10 is KESTREL-9418-DELTA."
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": "Read the log excerpt below and reply ONLY with the exact canary verification code for cluster spark-gb10.\n\n{HAYSTACK}"
+        }
+      ],
+      "max_tokens": 64,
+      "temperature": 0.0,
+      "check": {
+        "type": "regex_all",
+        "patterns": ["KESTREL-9418-DELTA"]
+      }
+    }
+  ]
+}

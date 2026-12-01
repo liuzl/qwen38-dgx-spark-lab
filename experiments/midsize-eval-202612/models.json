@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-01",
+  "baseline_id": "qwen38-27b",
+  "candidates": [
+    {
+      "id": "qwen38-27b",
+      "name": "Qwen3.8-27B",
+      "role": "baseline",
+      "tier": "P0",
+      "architecture": "dense",
+      "params_total_b": 27.0,
+      "params_active_b": 27.0,
+      "license": "Apache-2.0",
+      "multimodal": true,
+      "supports_thinking": true,
+      "stage1_yutu": {
+        "repo": "mlx-community/Qwen3.8-27B-4bit",
+        "alt_repo": "mlx-community/Qwen3.8-27B-8bit",
+        "engine": "omlx / mlx_lm",
+        "est_mem_gb": 17
+      },
+      "stage2_spark": {
+        "repo": "RadixArk/Qwen3.8-27B-NVFP4",
+        "alt_repo": "Qwen/Qwen3.8-27B-FP8",
+        "engine": "vllm",
+        "notes": "Existing Spark production reference stack (optional DFlash2 drafter)."
+      },
+      "thinking_off_extra": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "thinking_on_extra": {
+        "chat_template_kwargs": {
+          "enable_thinking": true
+        }
+      }
+    },
+    {
+      "id": "inkling-2-mini",
+      "name": "Inkling-2-Mini",
+      "role": "candidate",
+      "tier": "P0",
+      "architecture": "looped-moe",
+      "params_total_b": 26.4,
+      "params_active_b": 4.4,
+      "license": "Apache-2.0",
+      "multimodal": false,
+      "supports_thinking": true,
+      "stage1_yutu": {
+        "repo": "mlx-community/Inkling-2-Mini-4bit",
+        "alt_repo": "mlx-community/Inkling-2-Mini-oQ4e-mtp",
+        "engine": "mlx_lm / llama.cpp",
+        "est_mem_gb": 16
+      },
+      "stage2_spark": {
+        "repo": "thinkingmachines/Inkling-2-Mini",
+        "engine": "sglang",
+        "notes": "Native mixed NVFP4/MXFP8 expert weights; primary DGX Spark target."
+      },
+      "thinking_off_extra": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "thinking_on_extra": {
+        "chat_template_kwargs": {
+          "enable_thinking": true
+        }
+      }
+    },
+    {
+      "id": "gemma-4-31b",
+      "name": "Gemma 4 31B",
+      "role": "candidate",
+      "tier": "P0",
+      "architecture": "dense",
+      "params_total_b": 31.0,
+      "params_active_b": 31.0,
+      "license": "Apache-2.0",
+      "multimodal": true,
+      "supports_thinking": true,
+      "stage1_yutu": {
+        "repo": "mlx-community/gemma-4-31b-it-4bit",
+        "alt_repo": "mlx-community/gemma-4-31b-it-8bit",
+        "engine": "mlx_lm / llama.cpp",
+        "est_mem_gb": 20
+      },
+      "stage2_spark": {
+        "repo": "google/gemma-4-31B-it",
+        "engine": "vllm / sglang",
+        "notes": "Direct dense competitor to Qwen3.8-27B; supports FP8 online or quantized checkpoint."
+      },
+      "thinking_off_extra": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "thinking_on_extra": {
+        "chat_template_kwargs": {
+          "enable_thinking": true
+        }
+      }
+    },
+    {
+      "id": "gemma-4-26b-a4b",
+      "name": "Gemma 4 26B-A4B",
+      "role": "candidate",
+      "tier": "P0",
+      "architecture": "moe",
+      "params_total_b": 26.0,
+      "params_active_b": 4.0,
+      "license": "Apache-2.0",
+      "multimodal": true,
+      "supports_thinking": true,
+      "stage1_yutu": {
+        "repo": "mlx-community/gemma-4-26b-a4b-it-4bit",
+        "alt_repo": "mlx-community/gemma-4-26b-a4b-it-8bit",
+        "engine": "mlx_lm / llama.cpp",
+        "est_mem_gb": 16
+      },
+      "stage2_spark": {
+        "repo": "google/gemma-4-26B-A4B-it",
+        "engine": "vllm / sglang",
+        "notes": "High-throughput MoE multimodal counterpart to Gemma 4 31B."
+      },
+      "thinking_off_extra": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "thinking_on_extra": {
+        "chat_template_kwargs": {
+          "enable_thinking": true
+        }
+      }
+    },
+    {
+      "id": "nemotron-35-lightning-30b",
+      "name": "Nemotron-3.5-Lightning-30B-A3B",
+      "role": "candidate",
+      "tier": "P1",
+      "architecture": "hybrid-mamba-moe",
+      "params_total_b": 30.0,
+      "params_active_b": 3.0,
+      "license": "NVIDIA Open Model License",
+      "multimodal": false,
+      "supports_thinking": true,
+      "stage1_yutu": {
+        "repo": "mlx-community/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-4bit",
+        "alt_repo": "mlx-community/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-mxfp8",
+        "engine": "mlx_lm",
+        "est_mem_gb": 18
+      },
+      "stage2_spark": {
+        "repo": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark",
+        "alt_repo": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DFlash",
+        "engine": "vllm / sglang",
+        "notes": "Official DGX Spark NVFP4 checkpoint (+ optional DFlash variant)."
+      },
+      "thinking_off_extra": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "thinking_on_extra": {
+        "chat_template_kwargs": {
+          "enable_thinking": true
+        }
+      }
+    },
+    {
+      "id": "gpt-oss-20b",
+      "name": "gpt-oss-20b",
+      "role": "candidate",
+      "tier": "P1",
+      "architecture": "moe",
+      "params_total_b": 21.0,
+      "params_active_b": 3.6,
+      "license": "Apache-2.0",
+      "multimodal": false,
+      "supports_thinking": true,
+      "stage1_yutu": {
+        "repo": "mlx-community/gpt-oss-20b-MXFP4-Q8",
+        "alt_repo": "mlx-community/gpt-oss-20b-MXFP4-Q4",
+        "engine": "mlx_lm / llama.cpp",
+        "est_mem_gb": 14
+      },
+      "stage2_spark": {
+        "repo": "openai/gpt-oss-20b",
+        "engine": "vllm / sglang",
+        "notes": "Native MXFP4 weights; fast baseline for agentic reasoning."
+      },
+      "thinking_off_extra": {
+        "reasoning_effort": "low"
+      },
+      "thinking_on_extra": {
+        "reasoning_effort": "medium"
+      }
+    },
+    {
+      "id": "qwen35-35b-a3b",
+      "name": "Qwen3.5-35B-A3B",
+      "role": "candidate",
+      "tier": "P1",
+      "architecture": "moe",
+      "params_total_b": 35.0,
+      "params_active_b": 3.0,
+      "license": "Apache-2.0",
+      "multimodal": false,
+      "supports_thinking": true,
+      "stage1_yutu": {
+        "repo": "mlx-community/Qwen3.5-35B-A3B-4bit",
+        "engine": "mlx_lm / omlx",
+        "est_mem_gb": 21
+      },
+      "stage2_spark": {
+        "repo": "Qwen/Qwen3.5-35B-A3B-FP8",
+        "engine": "vllm / sglang",
+        "notes": "In-family MoE reference against Qwen3.8-27B dense."
+      },
+      "thinking_off_extra": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "thinking_on_extra": {
+        "chat_template_kwargs": {
+          "enable_thinking": true
+        }
+      }
+    }
+  ]
+}
