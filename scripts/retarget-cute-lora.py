@@ -6,6 +6,7 @@ Keep the latter unchanged; use the target checkpoint's qualified native adapter
 at weight 0.85. This preserves algebra, not cross-checkpoint model quality.
 Weights stay outside git. Requires torch and safetensors; CPU only.
 """
+
 import argparse
 import hashlib
 import json
@@ -31,7 +32,13 @@ def main():
     if cfg["r"] != 17 or cfg["lora_alpha"] != 17 or native_cfg["r"] != 1:
         p.error("unexpected adapter ranks or template scaling")
     for c in [cfg, native_cfg]:
-        if c.get("use_rslora") or c.get("use_dora") or c.get("rank_pattern") or c.get("alpha_pattern") or c.get("bias", "none") != "none":
+        if (
+            c.get("use_rslora")
+            or c.get("use_dora")
+            or c.get("rank_pattern")
+            or c.get("alpha_pattern")
+            or c.get("bias", "none") != "none"
+        ):
             p.error("unsupported adapter scaling or bias")
     template = load_file(str(source), device="cpu")
     native_file = args.native / "adapter_model.safetensors"
@@ -54,15 +61,27 @@ def main():
             if is_b:
                 delta = delta * (native_cfg["lora_alpha"] * 0.85)
             slot.copy_(delta)
-        assert torch.equal(out[1:, :] if is_a else out[:, 1:], value[1:, :] if is_a else value[:, 1:])
+        assert torch.equal(
+            out[1:, :] if is_a else out[:, 1:], value[1:, :] if is_a else value[:, 1:]
+        )
         merged[key] = out.contiguous()
     args.output.mkdir(parents=True, exist_ok=False)
     save_file(merged, str(args.output / "adapter_model.safetensors"))
     (args.output / "adapter_config.json").write_text(json.dumps(cfg, indent=2) + "\n")
-    print(json.dumps({"template_sha256": TEMPLATE_SHA,
-                      "native_sha256": hashlib.sha256(native_file.read_bytes()).hexdigest(),
-                      "output_sha256": hashlib.sha256((args.output / "adapter_model.safetensors").read_bytes()).hexdigest(),
-                      "native_weight": 0.85, "rank": 17, "tensors": len(merged)}))
+    print(
+        json.dumps(
+            {
+                "template_sha256": TEMPLATE_SHA,
+                "native_sha256": hashlib.sha256(native_file.read_bytes()).hexdigest(),
+                "output_sha256": hashlib.sha256(
+                    (args.output / "adapter_model.safetensors").read_bytes()
+                ).hexdigest(),
+                "native_weight": 0.85,
+                "rank": 17,
+                "tensors": len(merged),
+            }
+        )
+    )
 
 
 if __name__ == "__main__":
