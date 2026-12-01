@@ -22,7 +22,9 @@ for name in "${required[@]}"; do
 done
 
 default_image="vllm/vllm-openai:v0.29.0"
-[[ "$speculative_method" == "dflash" ]] && default_image="qwen38-vllm-dflash2:lab"
+if [[ "$speculative_method" == "dflash" ]]; then
+  default_image="qwen38-vllm-dflash2:lab"
+fi
 image="${IMAGE:-$default_image}"
 container="${CONTAINER:-qwen38-vllm-native-lora}"
 port="${PORT:-18102}"
