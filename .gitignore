@@ -217,7 +217,7 @@ cache/
 *.safetensors
 *.gguf
 benchmarks/raw/
-experiments/*/results/*.json
+experiments/*/results/**/*.json
 
 # Marimo
 marimo/_static/
