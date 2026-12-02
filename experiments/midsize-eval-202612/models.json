@@ -137,6 +137,33 @@
       }
     },
     {
+      "id": "gemma-4-26b-a4b-nvfp4",
+      "name": "Gemma 4 26B-A4B NVFP4",
+      "role": "candidate",
+      "tier": "P0",
+      "architecture": "moe",
+      "params_total_b": 26.0,
+      "params_active_b": 4.0,
+      "license": "Apache-2.0",
+      "multimodal": true,
+      "supports_thinking": true,
+      "stage2_spark": {
+        "repo": "nvidia/Gemma-4-26B-A4B-NVFP4",
+        "engine": "vllm",
+        "notes": "NVIDIA ModelOpt experts-only NVFP4 instruction checkpoint."
+      },
+      "thinking_off_extra": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "thinking_on_extra": {
+        "chat_template_kwargs": {
+          "enable_thinking": true
+        }
+      }
+    },
+    {
       "id": "nemotron-35-lightning-30b",
       "name": "Nemotron-3.5-Lightning-30B-A3B",
       "role": "candidate",

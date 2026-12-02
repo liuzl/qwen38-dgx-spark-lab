@@ -7,7 +7,7 @@
 # Supported model-ids:
 #   inkling-2-mini
 #   nemotron-35-lightning-30b
-#   gemma-4-26b-a4b
+#   gemma-4-26b-a4b, gemma-4-26b-a4b-nvfp4
 #
 # Environment overrides:
 #   VLLM_IMAGE   (default: vllm/vllm-openai:latest — needs v0.35.0+ for Inkling-2-Mini & Nemotron-3.5)
@@ -27,7 +27,7 @@ if [[ "${2:-}" == "--dspark" ]]; then
 fi
 
 if [[ -z "$MODEL_ID" ]]; then
-  echo "Usage: $0 <inkling-2-mini|nemotron-35-lightning-30b|gemma-4-26b-a4b> [--dspark]" >&2
+  echo "Usage: $0 <inkling-2-mini|nemotron-35-lightning-30b|gemma-4-26b-a4b|gemma-4-26b-a4b-nvfp4> [--dspark]" >&2
   exit 1
 fi
 
@@ -72,8 +72,12 @@ case "$MODEL_ID" in
       )
     fi
     ;;
-  gemma-4-26b-a4b)
+  gemma-4-26b-a4b|gemma-4-26b-a4b-nvfp4)
     HF_REPO="google/gemma-4-26B-A4B-it"
+    if [[ "$MODEL_ID" == "gemma-4-26b-a4b-nvfp4" ]]; then
+      HF_REPO="nvidia/Gemma-4-26B-A4B-NVFP4"
+      EXTRA_ARGS+=(--reasoning-parser gemma4)
+    fi
     EXTRA_ARGS+=(
       --enable-auto-tool-choice
       --tool-call-parser gemma4
