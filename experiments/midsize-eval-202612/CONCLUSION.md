@@ -80,3 +80,7 @@ Raw per-platform tables:
 1. **High-throughput / low-latency text & tool-use track on `spark`**: Run a sanitized production traffic replay (`goobot` / coding prompts) on **`Nemotron-3.5-Lightning-30B-A3B-NVFP4` (+ DSpark K7)** to verify real-world quality before considering it alongside or replacing `Qwen3.8-27B`.
 2. **Gemma on Spark** met the 12/12 quality and ≤5.3 s long-input TTFT criteria. The single-request decode median fell below the ≥30.3 tok/s criterion, so the conditional Chinese tool-workflow and image evaluations were skipped. Concurrent serving and long-input prefill are its strongest measured use cases.
 3. **Keep `Qwen3.8-27B` as production anchor** for any workload requiring existing native per-request LoRA adapters (`qwen3.8-27b-uncensored` / `qwen3.8-27b-cute`).
+
+### Mac mini M4 follow-up
+
+On the 16 GiB Mac mini, the UD-IQ3_S GGUF passed all 11 functional cases that fit the 2K context window. Single-request decode reached 27.80 tok/s, while host swap rose from zero to 4.58 GiB. This configuration suits occasional short text requests. [Mac mini measurements](results/stage1-mac-mini-m4/summary.md)
