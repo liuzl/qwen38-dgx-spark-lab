@@ -86,3 +86,5 @@ Raw per-platform tables:
 On the 16 GiB Mac mini, the UD-IQ3_S GGUF passed all 11 functional cases that fit the 2K context window. Single-request decode reached 27.80 tok/s, while host swap rose from zero to 4.58 GiB. This configuration suits occasional short text requests. [Mac mini measurements](results/stage1-mac-mini-m4/summary.md)
 
 The smaller UD-IQ2_M checkpoint also passed 11/11 and improved median decode to 31.32 tok/s (+13%). First-token latency was similar at 3.44 s. Host swap rose by 1.84 GiB from its own starting level, peaking at 3.58 GiB. Both quantizations reached warning memory pressure. Prefer IQ2_M for the tested short, single-user workload.
+
+The 8.67 GB IQ1_M checkpoint reached 34.82 tok/s with a smaller observed swap increase (+0.61 GiB) but passed only 5/11, including 0/3 coding and 0/2 reasoning. Memory pressure still reached warning. Keep IQ2_M for short interactive use. [IQ1_M results](results/stage1-mac-mini-m4/summary.md#iq1_m-comparison)

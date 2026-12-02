@@ -36,3 +36,29 @@ On the same M4, Unsloth UD-IQ2_M passed all 11 eligible cases, including both to
 | Increase in host swap to peak | 4.58 GiB | 1.84 GiB |
 
 All six IQ2_M requests produced 256 tokens from 1,245 input tokens. Across three repetitions, first-request decode measured 31.30, 31.32 and 31.34 tok/s. The smaller model improved median decode by 13% with similar first-token latency. Both runs reached warning memory pressure. The IQ2_M server exited after testing and pressure returned to normal. These are sequential host-wide swap measurements with different starting states. IQ2_M is the better fit for the short, single-user text workload tested here. Longer sessions and the 4K retrieval task remain untested.
+
+## IQ1_M comparison
+
+On the same M4, mradermacher IQ1_M passed 5/11 functional cases, down from 11/11 for Unsloth IQ2_M. The binary, 2K context, prompts, output budgets and scoring rules were unchanged. This comparison covers the two released checkpoints, which also differ in quantization recipe and publisher.
+
+| Functional cases | IQ2_M | IQ1_M |
+|---|---:|---:|
+| Tool calling | 2/2 | 2/2 |
+| Coding | 3/3 | 0/3 |
+| Reasoning | 2/2 | 0/2 |
+| Chinese | 3/3 | 2/3 |
+| State tracking | 1/1 | 1/1 |
+
+All three coding and both reasoning responses exhausted their token budgets. The two Python outputs failed to compile, the SQL output used the wrong partition column, and the reasoning outputs missed the required final answer format. The Chinese technical summary omitted the required memory or bandwidth point.
+
+| Single-request measurement | IQ2_M | IQ1_M |
+|---|---:|---:|
+| Median TTFT, first / repeated (s) | 3.439 / 0.103 | 3.279 / 0.076 |
+| Median decode, first / repeated (tok/s) | 31.32 / 31.33 | 34.82 / 34.81 |
+| Requests reaching 256 output tokens | 6/6 | 4/6 |
+| Host swap at start → sampled peak (GiB) | 1.74 → 3.58 | 2.19 → 2.80 |
+| Increase to peak (GiB) | 1.84 | 0.61 |
+
+Each performance prompt was 1,245 tokens. Both IQ1_M requests in repetition two stopped at 143 tokens. The other two repetitions reached 256 tokens and first-request decode measured 34.80 and 34.82 tok/s. Memory pressure reached warning in 6 of 44 samples and returned to normal after shutdown. These host-wide measurements began with different swap levels. IQ2_M remains the preferred checkpoint for the workload tested here.
+
+The 8,668,652,608-byte IQ1_M GGUF matched SHA-256 `482d98a5f076273921daed4f6ab53b354bb049065b17b0e2d3c4e9e409030a11`. [Checkpoint](https://huggingface.co/mradermacher/gemma-4-26B-A4B-it-i1-GGUF/tree/2758390afaf21eff610fa762736f72edab4c7df6)
