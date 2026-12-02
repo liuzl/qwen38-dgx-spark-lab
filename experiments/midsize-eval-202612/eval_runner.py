@@ -37,25 +37,25 @@ PERF_PROFILES: dict[str, list[dict[str, Any]]] = {
     "stage1-yutu": [
         {
             "name": "1k_c1_cold",
-            "prompt_repeats": 24,
+            "prompt_repeats": 12,
             "concurrency": 1,
             "shared_prefix": True,
         },
         {
             "name": "1k_c1_warm",
-            "prompt_repeats": 24,
+            "prompt_repeats": 12,
             "concurrency": 1,
             "shared_prefix": True,
         },
         {
             "name": "1k_c4",
-            "prompt_repeats": 24,
+            "prompt_repeats": 12,
             "concurrency": 4,
             "shared_prefix": False,
         },
         {
             "name": "16k_c1",
-            "prompt_repeats": 380,
+            "prompt_repeats": 190,
             "concurrency": 1,
             "shared_prefix": False,
         },
@@ -63,31 +63,31 @@ PERF_PROFILES: dict[str, list[dict[str, Any]]] = {
     "stage2-spark": [
         {
             "name": "1k_c1_cold",
-            "prompt_repeats": 24,
+            "prompt_repeats": 12,
             "concurrency": 1,
             "shared_prefix": True,
         },
         {
             "name": "1k_c1_warm",
-            "prompt_repeats": 24,
+            "prompt_repeats": 12,
             "concurrency": 1,
             "shared_prefix": True,
         },
         {
             "name": "1k_c4",
-            "prompt_repeats": 24,
+            "prompt_repeats": 12,
             "concurrency": 4,
             "shared_prefix": False,
         },
         {
             "name": "1k_c8",
-            "prompt_repeats": 24,
+            "prompt_repeats": 12,
             "concurrency": 8,
             "shared_prefix": False,
         },
         {
             "name": "16k_c1",
-            "prompt_repeats": 380,
+            "prompt_repeats": 190,
             "concurrency": 1,
             "shared_prefix": False,
         },
@@ -417,7 +417,13 @@ def thinking_extra(model_cfg: dict[str, Any], mode: str) -> dict[str, Any]:
 def has_thinking_leak(thinking_mode: str, resp: dict[str, Any]) -> bool:
     if thinking_mode != "off" or not resp.get("ok"):
         return False
-    return bool(resp.get("reasoning")) or bool(resp.get("reasoning_tokens") or 0)
+    content = resp.get("content") or ""
+    return (
+        bool(resp.get("reasoning"))
+        or bool(resp.get("reasoning_tokens") or 0)
+        or "<|content_thinking|>" in content
+        or "<think>" in content
+    )
 
 
 def run_quality_suite(

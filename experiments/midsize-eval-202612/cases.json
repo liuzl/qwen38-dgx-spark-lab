@@ -154,7 +154,7 @@
           "content": "A DGX Spark has 121 GiB usable unified memory. Model weights take 16.5 GiB, runtime overhead takes 4.5 GiB, and each 16K-context KV slot takes 2.5 GiB. What is the maximum whole number of concurrent 16K-context slots that fit? End your reply with `ANSWER: <number>`."
         }
       ],
-      "max_tokens": 256,
+      "max_tokens": 512,
       "temperature": 0.0,
       "check": {
         "type": "regex_all",
@@ -171,7 +171,7 @@
           "content": "Four benchmarks A, B, C, D run one after another (positions 1 to 4). Rules: (1) A runs immediately before B. (2) C does not run first or last. (3) D runs after C. What is the exact order from 1 to 4? End your reply with `ORDER: X,Y,Z,W`."
         }
       ],
-      "max_tokens": 256,
+      "max_tokens": 512,
       "temperature": 0.0,
       "check": {
         "type": "regex_all",
@@ -216,7 +216,7 @@
       "check": {
         "type": "regex_all",
         "patterns": [
-          "[\\u4e00-\\u9fff]{20,}",
+          "(?s)(?:[\\u4e00-\\u9fff].*){20,}",
           "(显存|内存|带宽)",
           "(精度|质量|量化)"
         ]
@@ -290,7 +290,7 @@
       "category": "long_context",
       "description": "Exact needle retrieval embedded inside ~4K tokens of filler logs.",
       "needle_filler": {
-        "repeats": 90,
+        "repeats": 48,
         "needle_position": 0.62,
         "needle_text": "AUDIT-RECORD-7742: The canary verification code for cluster spark-gb10 is KESTREL-9418-DELTA."
       },

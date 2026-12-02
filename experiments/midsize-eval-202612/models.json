@@ -46,7 +46,7 @@
       "params_total_b": 26.4,
       "params_active_b": 4.4,
       "license": "Apache-2.0",
-      "multimodal": false,
+      "multimodal": true,
       "supports_thinking": true,
       "stage1_yutu": {
         "repo": "mlx-community/Inkling-2-Mini-4bit",
@@ -61,12 +61,12 @@
       },
       "thinking_off_extra": {
         "chat_template_kwargs": {
-          "enable_thinking": false
+          "reasoning_effort": "none"
         }
       },
       "thinking_on_extra": {
         "chat_template_kwargs": {
-          "enable_thinking": true
+          "reasoning_effort": "medium"
         }
       }
     },
