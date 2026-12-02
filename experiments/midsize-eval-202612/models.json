@@ -154,10 +154,10 @@
         "est_mem_gb": 18
       },
       "stage2_spark": {
-        "repo": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark",
-        "alt_repo": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DFlash",
+        "repo": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+        "draft_repo": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark",
         "engine": "vllm / sglang",
-        "notes": "Official DGX Spark NVFP4 checkpoint (+ optional DFlash variant)."
+        "notes": "Native NVFP4 target checkpoint (+ optional 967M DSpark speculative drafter)."
       },
       "thinking_off_extra": {
         "chat_template_kwargs": {
