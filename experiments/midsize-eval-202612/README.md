@@ -94,7 +94,9 @@ python3 experiments/midsize-eval-202612/summarize_results.py \
 ```
 
 ## 4. Files
+- [CONCLUSION.md](CONCLUSION.md) — Cross-platform evaluation conclusion (`yutu`, RunPod RTX PRO 6000 Blackwell, and DGX Spark GB10).
 - [models.json](models.json) — Candidate registry (verified HF & MLX repo IDs, metadata, thinking flags).
 - [cases.json](cases.json) — Standardized 12-case quality & functional evaluation suite.
 - [eval_runner.py](eval_runner.py) — Zero-dependency OpenAI-compatible quality + serving-matrix runner.
 - [summarize_results.py](summarize_results.py) — Aggregates per-model JSON results into a Markdown comparison table.
+- [serve_stage2.sh](serve_stage2.sh) — Reusable vLLM Stage 2 Docker launcher.
