@@ -33,6 +33,6 @@
 
 ## What would change the shortlist
 
-For the next Spark comparison, use Qwen3.6-35B-A3B and Muse Glimmer against the existing Qwen and Gemma controls. Begin with the same 32K input budget and Chinese tool schema. Measure task completion, correct tool arguments, cold time to first token, time to first token after appending a 1K tool result to a reused 30K prefix, and occupied cache bytes. Repeat at 128K only after verifying both backends actually retain and reuse the prefix. These are proposed tests.
+For the next Spark comparison, use Qwen3.6-35B-A3B and Muse Glimmer against the existing Qwen and Gemma controls. Begin with the same 32K input budget and Chinese tool schema. Measure task completion, correct tool arguments, cold time to first token, time to first token after appending a 1K tool result to a reused 30K prefix, and occupied cache bytes. Repeat at 128K only after verifying both backends actually retain and reuse the prefix. The first [DGX Spark tool-call replay](../experiments/midsize-eval-202612/results/stage2-spark-agent/summary.md) records the measured results.
 
 For accelerator planning, evaluate DeepSeek's compressed history, Qwen's hybrid recurrent state and Tencent's Engram placement separately. A large nominal context or low active parameter count does not establish that a checkpoint fits a board or that its operators are supported. Existing byte estimates and the distinction between global cache and total session state are documented in the [KV cache reference](kv-cache-by-architecture.md).

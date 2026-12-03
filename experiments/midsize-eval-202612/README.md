@@ -100,3 +100,5 @@ python3 experiments/midsize-eval-202612/summarize_results.py \
 - [eval_runner.py](eval_runner.py) — Zero-dependency OpenAI-compatible quality + serving-matrix runner.
 - [summarize_results.py](summarize_results.py) — Aggregates per-model JSON results into a Markdown comparison table.
 - [serve_stage2.sh](serve_stage2.sh) — Reusable vLLM Stage 2 Docker launcher.
+
+The [Spark long-context agent replay](results/stage2-spark-agent/summary.md) compares exact tool arguments, prefix reuse and follow-up latency at 32K and 128K.
