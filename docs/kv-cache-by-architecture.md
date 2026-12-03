@@ -45,12 +45,13 @@ The table compares the attention cache for specific MoE checkpoints. Routed expe
 | Qwen3.5-35B-A3B | 8/256 | 10 / 30 | 2 × 256 | 20,480 | 0.625 | 2.5 | [Config](https://huggingface.co/Qwen/Qwen3.5-35B-A3B/blob/2508b2437e382c605eb0fc52b83f5545960f6b4a/config.json) |
 | Qwen3.5-122B-A10B | 8/256 | 12 / 36 | 2 × 256 | 24,576 | 0.75 | 3 | [Config](https://huggingface.co/Qwen/Qwen3.5-122B-A10B/blob/dc4d348443bc740c68e2d77492492c11606384d5/config.json) |
 | Qwen3.5-397B-A17B | 10/512 | 15 / 45 | 2 × 256 | 30,720 | 0.9375 | 3.75 | [Config](https://huggingface.co/Qwen/Qwen3.5-397B-A17B/blob/8472618112abcbd45acbcdc58436aff4233c23f7/config.json) |
+| Qwen3.6-35B-A3B | 8/256 | 10 / 30 | 2 × 256 | 20,480 | 0.625 | 2.5 | [Config](https://huggingface.co/Qwen/Qwen3.6-35B-A3B/blob/345d467b117d1fd5eda9b879a5988de9ae5f47a7/config.json) |
 | Qwen3.8-Flash-Next | 10/512 | 12 / 36 | 2 × 256 | 24,576 | 0.75 | 3 | [Config](https://huggingface.co/Qwen/Qwen3.8-Flash-Next/blob/812d96e10a0dd82b69d749e68693698cf6c36daa/config.json) |
 | Qwen3.8-2.4T-A95B | 10/512 | 23 / 69 | 4 × 256 | 94,208 | 2.875 | 11.5 | [Config](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/blob/4f885e51d6bbfee5866446d56d3f96f336c39723/config.json) |
 
 Both capacity columns count K and V at two bytes per element. For hybrid models, add the recurrent and convolution state of the linear layers to each session. A dash marks a length above the checkpoint’s configured position limit. For Qwen1.5-MoE-A2.7B, the native 8K window needs 1.50 GiB.
 
-For a long-context agent, Qwen3.5-35B-A3B and Qwen3.8-Flash-Next add **20 KiB** and **24 KiB** per token, respectively, with additional per-session state. Qwen3.8-2.4T-A95B adds **92 KiB/token**, close to Qwen3-30B-A3B at **96 KiB/token**, despite the large difference in model weight size. This follows from their different full-attention layer counts and KV head layouts.
+For a long-context agent, Qwen3.6-35B-A3B and Qwen3.8-Flash-Next add **20 KiB** and **24 KiB** per token, respectively, with additional per-session state. Qwen3.8-2.4T-A95B adds **92 KiB/token**, close to Qwen3-30B-A3B at **96 KiB/token**, despite the large difference in model weight size. This follows from their different full-attention layer counts and KV head layouts.
 
 ## DeepSeek’s published global history cache sizes
 
