@@ -29,6 +29,29 @@ For a history of T tokens, multiply each global layer’s payload by T and each 
 
 The Gemma estimate assumes separate K and V storage and a rolling local cache. Allocating full-length BF16 KV for every layer would raise its 128K footprint to **27.5 GiB**. The two hybrid Qwen models also retain recurrent matrices and a short convolution history during autoregressive decoding. Their size is independent of T, although backends may store intermediate snapshots to restore prefixes or branches. The MLA estimate applies to the full DeepSeek models using the compressed cache path. R1 distillations inherit the cache layout of their respective Qwen or Llama backbones. [Gemma config](https://huggingface.co/google/gemma-4-26B-A4B-it/blob/main/config.json) · [Qwen3.5 implementation](https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_5/modeling_qwen3_5.py) · [R1 model list](https://huggingface.co/deepseek-ai/DeepSeek-R1)
 
+## Qwen open-weight MoE models
+
+The table compares the attention cache for specific MoE checkpoints. Routed experts are shown as top-k/total for each MoE block, excluding shared experts. For example, Qwen3-30B-A3B routes to 8 of 128 experts, but its BF16 KV growth comes from 48 full-attention layers with 4 KV heads of dimension 128: `48 × 4 × 128 × 4 bytes = 98,304 B/token`.
+
+| Checkpoint | Routed experts | Full / linear layers | KV heads × head dim (full layers) | Additional B/token | 32K KV (GiB) | 128K KV (GiB) | Official checkpoint |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Qwen1.5-MoE-A2.7B | 4/60 | 24 / 0 | 16 × 128 | 196,608 | — | — | [Config](https://huggingface.co/Qwen/Qwen1.5-MoE-A2.7B/blob/1a758c50ecb6350748b9ce0a99d2352fd9fc11c9/config.json) |
+| Qwen2-57B-A14B-Instruct | 8/64 | 28 / 0 | 4 × 128 | 57,344 | 1.75 | — | [Config](https://huggingface.co/Qwen/Qwen2-57B-A14B-Instruct/blob/50896d66b39f1425d63720541a66c7df13e053c0/config.json) |
+| Qwen3-30B-A3B | 8/128 | 48 / 0 | 4 × 128 | 98,304 | 3 | — | [Config](https://huggingface.co/Qwen/Qwen3-30B-A3B/blob/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39/config.json) |
+| Qwen3-235B-A22B | 8/128 | 94 / 0 | 4 × 128 | 192,512 | 5.875 | — | [Config](https://huggingface.co/Qwen/Qwen3-235B-A22B/blob/8efa61729e24bd65b1d152b5ab5409052aa80e65/config.json) |
+| Qwen3-Coder-480B-A35B-Instruct | 8/160 | 62 / 0 | 8 × 128 | 253,952 | 7.75 | 31 | [Config](https://huggingface.co/Qwen/Qwen3-Coder-480B-A35B-Instruct/blob/9d90cf8fca1bf7b7acca42d3fc9ae694a2194069/config.json) |
+| Qwen3-Next-80B-A3B-Instruct | 10/512 | 12 / 36 | 2 × 256 | 24,576 | 0.75 | 3 | [Config](https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct/blob/9c7f2fbe84465e40164a94cc16cd30b6999b0cc7/config.json) |
+| Qwen3-Coder-Next | 10/512 | 12 / 36 | 2 × 256 | 24,576 | 0.75 | 3 | [Config](https://huggingface.co/Qwen/Qwen3-Coder-Next/blob/a7fbcb5c0e12d62a448eaa0e260346bf5dcc0feb/config.json) |
+| Qwen3.5-35B-A3B | 8/256 | 10 / 30 | 2 × 256 | 20,480 | 0.625 | 2.5 | [Config](https://huggingface.co/Qwen/Qwen3.5-35B-A3B/blob/2508b2437e382c605eb0fc52b83f5545960f6b4a/config.json) |
+| Qwen3.5-122B-A10B | 8/256 | 12 / 36 | 2 × 256 | 24,576 | 0.75 | 3 | [Config](https://huggingface.co/Qwen/Qwen3.5-122B-A10B/blob/dc4d348443bc740c68e2d77492492c11606384d5/config.json) |
+| Qwen3.5-397B-A17B | 10/512 | 15 / 45 | 2 × 256 | 30,720 | 0.9375 | 3.75 | [Config](https://huggingface.co/Qwen/Qwen3.5-397B-A17B/blob/8472618112abcbd45acbcdc58436aff4233c23f7/config.json) |
+| Qwen3.8-Flash-Next | 10/512 | 12 / 36 | 2 × 256 | 24,576 | 0.75 | 3 | [Config](https://huggingface.co/Qwen/Qwen3.8-Flash-Next/blob/812d96e10a0dd82b69d749e68693698cf6c36daa/config.json) |
+| Qwen3.8-2.4T-A95B | 10/512 | 23 / 69 | 4 × 256 | 94,208 | 2.875 | 11.5 | [Config](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/blob/4f885e51d6bbfee5866446d56d3f96f336c39723/config.json) |
+
+Both capacity columns count K and V at two bytes per element. For hybrid models, add the recurrent and convolution state of the linear layers to each session. A dash marks a length above the checkpoint’s configured position limit. For Qwen1.5-MoE-A2.7B, the native 8K window needs 1.50 GiB.
+
+For a long-context agent, Qwen3.5-35B-A3B and Qwen3.8-Flash-Next add **20 KiB** and **24 KiB** per token, respectively, with additional per-session state. Qwen3.8-2.4T-A95B adds **92 KiB/token**, close to Qwen3-30B-A3B at **96 KiB/token**, despite the large difference in model weight size. This follows from their different full-attention layer counts and KV head layouts.
+
 ## DeepSeek’s published global history cache sizes
 
 Figure 1 of the V4.1-Flash model card reports global bytes per token using each generation’s own cache format. The final column multiplies the published value by 131,072 to compare equal-length histories. Native context limits and total device allocations must be checked separately. [Model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash) · [Original figure](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/assets/dsv41_kv_cache.png)
