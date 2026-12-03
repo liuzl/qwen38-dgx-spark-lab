@@ -235,7 +235,7 @@ service URLs and deployment mappings belong in private configuration.
 
 ## Further reading
 
-[KV cache bytes per token across open-weight architectures (中文)](docs/kv-cache-by-architecture.md) compares full attention, rolling windows, recurrent states and compressed global caches for long-context inference.
+[KV cache bytes per token across open-weight architectures](docs/kv-cache-by-architecture.md) compares full attention, rolling windows, recurrent states and compressed global caches for long-context inference.
 
 For a platform-neutral deployment decision framework, see
 [Choosing a Qwen3.8-27B Local Inference Stack](docs/qwen38-local-inference-guide.md).
