@@ -235,6 +235,8 @@ service URLs and deployment mappings belong in private configuration.
 
 ## Further reading
 
+[Open-weight agent model watchlist (December 2026)](docs/open-weight-agent-watchlist-2026-12-03.md) covers benchmark priorities and architecture references.
+
 [KV cache bytes per token across open-weight architectures](docs/kv-cache-by-architecture.md) compares full attention, rolling windows, recurrent states and compressed global caches for long-context inference.
 
 For a platform-neutral deployment decision framework, see
